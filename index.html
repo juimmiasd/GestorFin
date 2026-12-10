@@ -1561,7 +1561,7 @@
     }
 
     function escapeJs(str) {
-      return String(str).replace(/\/g, "\\").replace(/'/g, "\'");
+      return String(str).split("\\").join("\\\\").split("'").join("\\'");
     }
 
     // Bind events
