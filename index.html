@@ -15,12 +15,18 @@
     :root {
       --bg-shell: #f3f4fa;
       --surface: #ffffff;
+      --surface-alt: #f6f7fc;
+      --input-bg: #fafbfe;
       --text-main: #1e1b4b;
       --text-muted: #6b7280;
       --border: #e5e7f2;
       --primary: #4338ca;
       --primary-hover: #3730a3;
       --primary-soft: #eef2ff;
+      --banner-grad: linear-gradient(120deg, #3730a3 0%, #4f46e5 55%, #0ea5e9 100%);
+      --banner-shadow: 0 10px 26px rgba(67, 56, 202, 0.22);
+      --banner-neg-grad: linear-gradient(120deg, #7f1d1d 0%, #b91c1c 58%, #9a3412 100%);
+      --banner-neg-shadow: 0 10px 26px rgba(153, 27, 27, 0.28);
       --success: #16a34a;
       --success-bg: #dcfce7;
       --danger: #e11d48;
@@ -30,6 +36,53 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --shadow: 0 4px 20px rgba(30, 27, 75, 0.04);
+    }
+
+    body[data-theme="esmeralda"] {
+      --bg-shell: #f0fdf4;
+      --surface: #ffffff;
+      --surface-alt: #ecfdf5;
+      --input-bg: #f7fee7;
+      --text-main: #064e3b;
+      --text-muted: #4b6358;
+      --border: #d1fae5;
+      --primary: #047857;
+      --primary-hover: #065f46;
+      --primary-soft: #d1fae5;
+      --banner-grad: linear-gradient(120deg, #065f46 0%, #059669 58%, #0d9488 100%);
+      --banner-shadow: 0 10px 26px rgba(5, 150, 105, 0.22);
+    }
+
+    body[data-theme="noturno"] {
+      --bg-shell: #0b1020;
+      --surface: #131b31;
+      --surface-alt: #192440;
+      --input-bg: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #243254;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --primary-soft: rgba(129, 140, 248, 0.16);
+      --banner-grad: linear-gradient(120deg, #312e81 0%, #4338ca 55%, #0284c7 100%);
+      --banner-shadow: 0 10px 26px rgba(15, 23, 42, 0.55);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    body[data-theme="grafite"] {
+      --bg-shell: #121214;
+      --surface: #1c1c20;
+      --surface-alt: #242429;
+      --input-bg: #16161a;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #2e2e36;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.16);
+      --banner-grad: linear-gradient(120deg, #1e293b 0%, #0f172a 55%, #0369a1 100%);
+      --banner-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
     }
 
     * {
@@ -83,7 +136,7 @@
       font-weight: 800;
       font-size: 15px;
       line-height: 1.15;
-      color: #111827;
+      color: var(--text-main);
     }
 
     .brand-sub {
@@ -116,14 +169,14 @@
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 500;
-      color: #374151;
+      color: var(--text-main);
       text-align: left;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .nav-btn:hover {
-      background: #f5f6fc;
+      background: var(--surface-alt);
     }
 
     .nav-btn.active {
@@ -133,7 +186,7 @@
     }
 
     .sync-box {
-      background: #f6f7fc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 12px;
@@ -147,7 +200,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #1f2937;
+      color: var(--text-main);
     }
 
     .sync-status {
@@ -163,7 +216,7 @@
 
     .btn-mini {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text-main);
       font-family: inherit;
       font-weight: 600;
@@ -231,7 +284,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #f6f7fc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 3px 6px;
@@ -239,7 +292,7 @@
 
     .month-arrow-btn {
       border: 1px solid var(--border);
-      background: #ffffff;
+      background: var(--surface);
       color: var(--text-main);
       font-family: inherit;
       font-weight: 700;
@@ -273,7 +326,7 @@
     .text-input,
     .number-input {
       border: 1px solid var(--border);
-      background: #fafbfe;
+      background: var(--input-bg);
       color: var(--text-main);
       font-family: inherit;
       font-size: 12.5px;
@@ -303,12 +356,12 @@
       border-radius: var(--radius-lg);
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.75);
+      border: 1px solid var(--border);
     }
 
     /* Balance Banner + Top Grid */
     .balance-banner {
-      background: linear-gradient(120deg, #3730a3 0%, #4f46e5 55%, #0ea5e9 100%);
+      background: var(--banner-grad);
       color: #ffffff;
       border-radius: 18px;
       padding: 22px 24px;
@@ -317,20 +370,40 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: 0 10px 26px rgba(67, 56, 202, 0.22);
+      box-shadow: var(--banner-shadow);
     }
 
     .balance-banner.negative {
-      background: linear-gradient(120deg, #9f1239 0%, #e11d48 60%, #f97316 100%);
-      box-shadow: 0 10px 26px rgba(225, 29, 72, 0.24);
+      background: var(--banner-neg-grad);
+      color: #ffffff;
+      box-shadow: var(--banner-neg-shadow);
+      border: 1px solid rgba(254, 202, 202, 0.35);
+    }
+
+    .balance-banner.negative .balance-label {
+      color: #ffffff;
+      opacity: 0.96;
+    }
+
+    .balance-banner.negative .balance-amount {
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .balance-banner.negative .balance-chip {
+      background: #ffffff;
+      color: #7f1d1d;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
 
     .balance-label {
       font-size: 12.5px;
-      opacity: 0.9;
-      font-weight: 600;
+      opacity: 0.95;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      color: #ffffff;
     }
 
     .balance-amount {
@@ -338,6 +411,7 @@
       font-weight: 800;
       margin-top: 4px;
       line-height: 1.1;
+      color: #ffffff;
     }
 
     .balance-meta {
@@ -348,11 +422,13 @@
     }
 
     .balance-chip {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.28);
+      color: #ffffff;
       backdrop-filter: blur(6px);
       padding: 8px 12px;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .top-grid {
@@ -397,7 +473,7 @@
     .kpi-value {
       font-size: 22px;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-main);
     }
 
     .kpi-trend {
@@ -500,7 +576,7 @@
     .field label {
       font-size: 12px;
       font-weight: 600;
-      color: #374151;
+      color: var(--text-main);
     }
 
     .btn-primary {
@@ -521,7 +597,7 @@
 
     .btn-secondary {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text-main);
       font-family: inherit;
       font-weight: 600;
@@ -552,7 +628,7 @@
     .summary-box {
       border-radius: 14px;
       padding: 14px 16px;
-      background: #f8f9fe;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
     }
 
@@ -599,7 +675,7 @@
 
     td {
       padding: 11px 10px;
-      border-bottom: 1px solid #f1f3f9;
+      border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
@@ -630,7 +706,7 @@
 
     .installment-panel {
       grid-column: 1 / -1;
-      background: #f8f9fe;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
@@ -667,7 +743,7 @@
     }
 
     .installment-pill {
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 6px 10px;
@@ -691,6 +767,47 @@
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 8px;
       margin-top: 10px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .theme-option {
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .theme-option.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .theme-swatches {
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
     }
 
     .toast {
@@ -785,7 +902,6 @@
             <span class="month-pill-label" id="currentMonthDisplay">Dezembro de 2026</span>
             <button type="button" class="month-arrow-btn" id="nextMonthBtn" title="Próximo mês">&gt;</button>
           </div>
-          <input type="month" id="monthFilter" class="month-input" title="Escolher mês diretamente" />
           <button class="btn-secondary" type="button" id="allMonthsBtn">Todos os meses</button>
         </div>
       </header>
@@ -1086,6 +1202,43 @@
         <section class="view-panel" id="view-nuvem">
           <article class="card">
             <div class="card-head">
+              <h2>Temas do Aplicativo</h2>
+              <span style="font-size: 12px; color: var(--text-muted);">Escolha a paleta de cores</span>
+            </div>
+            <div class="theme-grid" id="themeSelectorGrid">
+              <button type="button" class="theme-option active" data-theme-choice="indigo">
+                <span>Índigo Clássico</span>
+                <span class="theme-swatches">
+                  <span class="swatch-dot" style="background:#4338ca;"></span>
+                  <span class="swatch-dot" style="background:#0ea5e9;"></span>
+                </span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="esmeralda">
+                <span>Esmeralda Família</span>
+                <span class="theme-swatches">
+                  <span class="swatch-dot" style="background:#047857;"></span>
+                  <span class="swatch-dot" style="background:#0d9488;"></span>
+                </span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="noturno">
+                <span>Noturno Escuro</span>
+                <span class="theme-swatches">
+                  <span class="swatch-dot" style="background:#131b31;"></span>
+                  <span class="swatch-dot" style="background:#818cf8;"></span>
+                </span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="grafite">
+                <span>Grafite Minimal</span>
+                <span class="theme-swatches">
+                  <span class="swatch-dot" style="background:#1c1c20;"></span>
+                  <span class="swatch-dot" style="background:#38bdf8;"></span>
+                </span>
+              </button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
               <h2>Categorias Personalizadas</h2>
             </div>
             <div class="form-grid" style="margin-bottom: 14px;">
@@ -1146,6 +1299,8 @@
   <script>
     const STORAGE_KEY = "financas_familia_v1";
     const URL_KEY = "financas_familia_gas_url_v1";
+    const THEME_KEY = "financas_familia_theme_v1";
+    let selectedMonthYm = new Date().toISOString().slice(0, 7);
 
     const DEFAULT_CATEGORIES = [
       "Casa & Família",
@@ -1247,7 +1402,30 @@
     }
 
     function getSelectedMonth() {
-      return document.getElementById("monthFilter").value || "";
+      return selectedMonthYm || "";
+    }
+
+    function setSelectedMonth(ym) {
+      selectedMonthYm = ym || "";
+      updateMonthDisplay();
+      renderAll();
+    }
+
+    function applyTheme(themeName) {
+      const valid = ["indigo", "esmeralda", "noturno", "grafite"];
+      const chosen = valid.includes(themeName) ? themeName : "indigo";
+      if (chosen === "indigo") {
+        document.body.removeAttribute("data-theme");
+      } else {
+        document.body.setAttribute("data-theme", chosen);
+      }
+      localStorage.setItem(THEME_KEY, chosen);
+      document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === chosen);
+      });
+      if (state && state.transactions) {
+        renderCharts(getFilteredTransactions());
+      }
     }
 
     function formatMonthLabel(ym) {
@@ -1271,8 +1449,7 @@
     }
 
     function stepMonth(delta) {
-      const input = document.getElementById("monthFilter");
-      let baseYm = input.value;
+      let baseYm = selectedMonthYm;
       if (!baseYm) {
         const now = new Date();
         baseYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -1282,9 +1459,7 @@
       const monthIndex = parseInt(mStr, 10) - 1 + delta;
       const targetDate = new Date(year, monthIndex, 1);
       const nextYm = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
-      input.value = nextYm;
-      updateMonthDisplay();
-      renderAll();
+      setSelectedMonth(nextYm);
     }
 
     function getFilteredTransactions() {
@@ -1333,7 +1508,7 @@
       state.categories = state.categories.filter((c) => c !== catName);
       saveState(true);
       renderInstallmentPreview();
-    renderAll();
+      renderAll();
     }
 
     function addMonthToDate(dateStr, monthsToAdd) {
@@ -1378,6 +1553,7 @@
         }
         return schedule;
       }
+
       const mode = document.getElementById("txReductionType").value;
       const decayVal = Math.max(0, parseFloat(document.getElementById("txDecay").value) || 0);
 
@@ -1704,6 +1880,10 @@
       const barLabels = Object.keys(catTotals);
       const barData = Object.values(catTotals);
 
+      const isDark = ["noturno", "grafite"].includes(document.body.getAttribute("data-theme") || "");
+      const tickColor = isDark ? "#cbd5e1" : "#475569";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.22)";
+
       const barCtx = document.getElementById("categoryBarChart").getContext("2d");
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(barCtx, {
@@ -1724,8 +1904,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true },
+            x: { grid: { display: false }, ticks: { color: tickColor } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
           },
         },
       });
@@ -1768,9 +1948,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor } } },
           scales: {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true },
+            x: { grid: { display: false }, ticks: { color: tickColor } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
           },
         },
       });
@@ -1967,14 +2148,14 @@
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => stepMonth(-1));
     document.getElementById("nextMonthBtn").addEventListener("click", () => stepMonth(1));
-    document.getElementById("monthFilter").addEventListener("change", () => {
-      updateMonthDisplay();
-      renderAll();
-    });
     document.getElementById("allMonthsBtn").addEventListener("click", () => {
-      document.getElementById("monthFilter").value = "";
-      updateMonthDisplay();
-      renderAll();
+      setSelectedMonth("");
+    });
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.themeChoice);
+        showToast(`Tema alterado para ${btn.textContent.trim()}.`);
+      });
     });
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
@@ -2046,8 +2227,10 @@
     // Init
     const now = new Date();
     document.getElementById("txDate").value = now.toISOString().slice(0, 10);
-    document.getElementById("monthFilter").value = now.toISOString().slice(0, 7);
+    selectedMonthYm = now.toISOString().slice(0, 7);
     document.getElementById("scriptUrlInput").value = getScriptUrl();
+    applyTheme(localStorage.getItem(THEME_KEY) || "indigo");
+    renderInstallmentPreview();
     renderAll();
   </script>
 </body>
