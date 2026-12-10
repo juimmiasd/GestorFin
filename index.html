@@ -1514,11 +1514,12 @@
           <div style="font-size:12px; font-weight:700;">${t.desc}</div>
           <div class="tx-meta">${(t.effDate || t.date).split('-').reverse().join('/')} • ${t.category}</div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:6px;">
           <span class="${t.type === 'income' ? 'tx-amt-inc' : 'tx-amt-exp'}">
             ${t.type === 'income' ? '+' : '-'} ${fmtMoney(t.amount)}
           </span>
-          <button class="btn btn-sm btn-danger" onclick="deleteTx('${t.id}')">×</button>
+          <button class="btn btn-sm" onclick="editTx('${t.id}')" title="Editar lançamento">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteTx('${t.id}')" title="Excluir lançamento">×</button>
         </div>
       </div>
     `).join('') : '<div style="text-align:center; color:var(--text-secondary); font-size:12px;">Nenhum lançamento no mês.</div>';
@@ -1611,7 +1612,38 @@
     document.getElementById('txType').value = type;
     document.getElementById('txModalTitle').textContent = type === 'income' ? 'Nova Receita' : 'Nova Despesa';
     document.getElementById('txDate').value = `${ymStr(curYear, curMonth)}-${String(Math.min(28, selectedDay)).padStart(2, '0')}`;
+    document.getElementById('txCustomList').innerHTML = '';
     toggleRuleInputs();
+    openModal('txModal');
+  }
+
+  function editTx(id) {
+    const tx = (state.transactions || []).find(t => t.id === id);
+    if (!tx) {
+      showToast('Lançamento não encontrado.');
+      return;
+    }
+    document.getElementById('txForm').reset();
+    document.getElementById('txId').value = tx.id;
+    document.getElementById('txType').value = tx.type || 'expense';
+    document.getElementById('txModalTitle').textContent = tx.type === 'income' ? 'Editar Receita' : 'Editar Despesa';
+    document.getElementById('txDesc').value = tx.desc || '';
+    document.getElementById('txAmount').value = Number(tx.amount || 0);
+    document.getElementById('txDate').value = tx.date || `${ymStr(curYear, curMonth)}-01`;
+    populateCatsSelect();
+    document.getElementById('txCategory').value = tx.category || (state.categories[0] && state.categories[0].name) || '';
+    document.getElementById('txRule').value = tx.rule || 'single';
+    document.getElementById('txMonths').value = Number(tx.months) || 3;
+    document.getElementById('txCustomList').innerHTML = '';
+    toggleRuleInputs();
+    if (tx.rule === 'custom' && Array.isArray(tx.customAmounts) && tx.customAmounts.length) {
+      const inputs = document.querySelectorAll('#txCustomList .custom-inst-val');
+      inputs.forEach((inp, idx) => {
+        if (tx.customAmounts[idx] !== undefined) {
+          inp.value = Number(tx.customAmounts[idx]);
+        }
+      });
+    }
     openModal('txModal');
   }
 
@@ -1658,11 +1690,12 @@
 
   document.getElementById('txForm').addEventListener('submit', e => {
     e.preventDefault();
+    const existingId = document.getElementById('txId').value;
     const dVal = document.getElementById('txDate').value;
     const rule = document.getElementById('txRule').value;
     const customAmounts = Array.from(document.querySelectorAll('#txCustomList .custom-inst-val')).map(inp => parseFloat(inp.value) || 0);
     const tx = {
-      id: 'tx_' + Date.now(),
+      id: existingId || ('tx_' + Date.now()),
       type: document.getElementById('txType').value,
       desc: document.getElementById('txDesc').value.trim(),
       amount: rule === 'custom' && customAmounts.length ? customAmounts[0] : (parseFloat(document.getElementById('txAmount').value) || 0),
@@ -1673,10 +1706,19 @@
       months: rule === 'custom' ? (customAmounts.length || 1) : (parseInt(document.getElementById('txMonths').value) || 1),
       customAmounts: rule === 'custom' ? customAmounts : []
     };
-    state.transactions.push(tx);
-    closeModal('txModal');
-    saveState(true);
-    showToast('Lançamento salvo!');
+    if (existingId) {
+      const idx = state.transactions.findIndex(t => t.id === existingId);
+      if (idx !== -1) state.transactions[idx] = tx;
+      else state.transactions.push(tx);
+      closeModal('txModal');
+      saveState(true);
+      showToast('Lançamento atualizado!');
+    } else {
+      state.transactions.push(tx);
+      closeModal('txModal');
+      saveState(true);
+      showToast('Lançamento salvo!');
+    }
   });
 
   function deleteTx(id) {
