@@ -227,6 +227,47 @@
       gap: 10px;
     }
 
+    .month-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f6f7fc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px 6px;
+    }
+
+    .month-arrow-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .month-arrow-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c7d2fe;
+    }
+
+    .month-pill-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      min-width: 112px;
+      text-align: center;
+      padding: 0 4px;
+    }
+
     .month-input,
     .select-input,
     .text-input,
@@ -739,10 +780,12 @@
         </div>
 
         <div class="topbar-controls">
-          <label for="monthFilter" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-            Mês:
-          </label>
-          <input type="month" id="monthFilter" class="month-input" />
+          <div class="month-switcher" aria-label="Navegação mês a mês">
+            <button type="button" class="month-arrow-btn" id="prevMonthBtn" title="Mês anterior">&lt;</button>
+            <span class="month-pill-label" id="currentMonthDisplay">Dezembro de 2026</span>
+            <button type="button" class="month-arrow-btn" id="nextMonthBtn" title="Próximo mês">&gt;</button>
+          </div>
+          <input type="month" id="monthFilter" class="month-input" title="Escolher mês diretamente" />
           <button class="btn-secondary" type="button" id="allMonthsBtn">Todos os meses</button>
         </div>
       </header>
@@ -1205,6 +1248,43 @@
       return document.getElementById("monthFilter").value || "";
     }
 
+    function formatMonthLabel(ym) {
+      if (!ym) return "Todos os meses";
+      const parts = ym.split("-");
+      if (parts.length !== 2) return ym;
+      const year = parseInt(parts[0], 10);
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      if (isNaN(year) || isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return ym;
+      const dt = new Date(year, monthIdx, 1);
+      const formatted = dt.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
+    function updateMonthDisplay() {
+      const ym = getSelectedMonth();
+      const labelEl = document.getElementById("currentMonthDisplay");
+      if (labelEl) {
+        labelEl.textContent = formatMonthLabel(ym);
+      }
+    }
+
+    function stepMonth(delta) {
+      const input = document.getElementById("monthFilter");
+      let baseYm = input.value;
+      if (!baseYm) {
+        const now = new Date();
+        baseYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      }
+      const [yStr, mStr] = baseYm.split("-");
+      const year = parseInt(yStr, 10);
+      const monthIndex = parseInt(mStr, 10) - 1 + delta;
+      const targetDate = new Date(year, monthIndex, 1);
+      const nextYm = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
+      input.value = nextYm;
+      updateMonthDisplay();
+      renderAll();
+    }
+
     function getFilteredTransactions() {
       const month = getSelectedMonth();
       if (!month) return [...state.transactions];
@@ -1251,7 +1331,7 @@
       state.categories = state.categories.filter((c) => c !== catName);
       saveState(true);
       renderInstallmentPreview();
-    renderAll();
+      renderAll();
     }
 
     function addMonthToDate(dateStr, monthsToAdd) {
@@ -1721,6 +1801,7 @@
     }
 
     function renderAll() {
+      updateMonthDisplay();
       renderCategories();
       const filtered = getFilteredTransactions();
       renderOverview(filtered);
@@ -1822,9 +1903,15 @@
       }
     });
 
-    document.getElementById("monthFilter").addEventListener("change", renderAll);
+    document.getElementById("prevMonthBtn").addEventListener("click", () => stepMonth(-1));
+    document.getElementById("nextMonthBtn").addEventListener("click", () => stepMonth(1));
+    document.getElementById("monthFilter").addEventListener("change", () => {
+      updateMonthDisplay();
+      renderAll();
+    });
     document.getElementById("allMonthsBtn").addEventListener("click", () => {
       document.getElementById("monthFilter").value = "";
+      updateMonthDisplay();
       renderAll();
     });
 
@@ -1899,6 +1986,7 @@
     document.getElementById("txDate").value = now.toISOString().slice(0, 10);
     document.getElementById("monthFilter").value = now.toISOString().slice(0, 7);
     document.getElementById("scriptUrlInput").value = getScriptUrl();
+    renderInstallmentPreview();
     renderAll();
   </script>
 </body>
