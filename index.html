@@ -623,16 +623,54 @@
     padding: 14px 0 4px;
     flex-wrap: wrap;
   }
+  .week-strip { display: none !important; }
   .dnav-btn {
-    padding: 8px 14px;
+    padding: 15px 28px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--bg-surface);
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.15s;
+  }
+  .dnav-btn.active {
+    padding: 17px 32px;
+    font-size: 17px;
+  }
+  .month-nav-btn {
+    font-size: 24px;
+    padding: 6px 12px;
+  }
+  .month-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+  .month-title.current-month-tab {
+    font-size: 21px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.36), rgba(168, 85, 247, 0.24));
+    border: 1.5px solid rgba(196, 181, 253, 0.75);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.28);
+    color: #ffffff;
+  }
+  .day-chip.current-month-day {
+    padding: 11px 6px;
+  }
+  .day-chip.current-month-day .d-num {
+    font-size: 16px;
+  }
+  .day-chip.active.current-month-day {
+    transform: scale(1.06);
+    padding: 13px 8px;
   }
   .dnav-btn:hover { background: var(--bg-surface-2); color: var(--text-primary); }
   .dnav-btn.active {
@@ -880,9 +918,6 @@
     </div>
     <div class="health-pill" id="healthBadge">💜 Saúde: 92/100</div>
   </div>
-
-  <!-- 7-Day Week Strip -->
-  <div class="week-strip" id="weekStrip"></div>
 
   <!-- VIEW 1: INÍCIO -->
   <section id="view-inicio" class="view active">
@@ -1322,28 +1357,7 @@
     return { txs, bills, init, inc, exp: expTx + paidBills, paidBills, unpaidBills, netBalance, projectedBalance, monthNetDelta };
   }
 
-  function renderWeekStrip() {
-    const strip = document.getElementById('weekStrip');
-    const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    const base = new Date(curYear, curMonth, selectedDay);
-    const startOfWeek = new Date(base);
-    startOfWeek.setDate(base.getDate() - base.getDay());
-
-    let html = '';
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(startOfWeek);
-      d.setDate(startOfWeek.getDate() + i);
-      const num = d.getDate();
-      const isSel = num === selectedDay && d.getMonth() === curMonth;
-      html += `
-        <button class="day-chip ${isSel ? 'active' : ''}" onclick="selectDay(${num})">
-          <span class="d-num">${String(num).padStart(2, '0')}</span>
-          <span class="d-name">${dayNames[d.getDay()]}</span>
-        </button>
-      `;
-    }
-    strip.innerHTML = html;
-  }
+  function renderWeekStrip() {}
 
   function selectDay(d) {
     selectedDay = d;
@@ -1563,8 +1577,12 @@
 
   function renderAll() {
     const ym = ymStr(curYear, curMonth);
+    const realNow = new Date();
+    const isCurrentMonth = (curYear === realNow.getFullYear() && curMonth === realNow.getMonth());
     const label = new Date(curYear, curMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    document.getElementById('monthLabel').textContent = label.toUpperCase();
+    const monthLabelEl = document.getElementById('monthLabel');
+    monthLabelEl.textContent = label.toUpperCase();
+    monthLabelEl.classList.toggle('current-month-tab', isCurrentMonth);
 
     const summary = computeSummary(ym);
     renderWeekStrip();
