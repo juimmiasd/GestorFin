@@ -949,6 +949,7 @@
                 <label for="txPaymentMode">Modalidade</label>
                 <select id="txPaymentMode" class="select-input">
                   <option value="single">Lançamento único</option>
+                  <option value="fixed12">Lançamento fixo por 12 meses</option>
                   <option value="installment">Parcelado (com redução mês a mês)</option>
                 </select>
               </div>
@@ -1344,9 +1345,24 @@
       return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     }
 
-    function computeInstallmentsSchedule() {
+    function computeMultiMonthSchedule() {
+      const paymentMode = document.getElementById("txPaymentMode").value;
       const baseAmount = parseFloat(document.getElementById("txAmount").value) || 0;
       const baseDate = document.getElementById("txDate").value || new Date().toISOString().slice(0, 10);
+
+      if (paymentMode === "fixed12") {
+        const schedule = [];
+        for (let i = 0; i < 12; i++) {
+          schedule.push({
+            index: i + 1,
+            total: 12,
+            date: i === 0 ? baseDate : addMonthToDate(baseDate, i),
+            amount: Number(baseAmount.toFixed(2)),
+          });
+        }
+        return schedule;
+      }
+
       const count = Math.min(60, Math.max(2, parseInt(document.getElementById("txInstallments").value, 10) || 2));
       const mode = document.getElementById("txReductionType").value;
       const decayVal = Math.max(0, parseFloat(document.getElementById("txDecay").value) || 0);
@@ -1426,32 +1442,48 @@
 
     function renderInstallmentPreview() {
       const panel = document.getElementById("installmentPanel");
-      const isInstallment = document.getElementById("txPaymentMode").value === "installment" && !editingId;
-      panel.style.display = isInstallment ? "block" : "none";
-      if (!isInstallment) return;
+      const paymentMode = document.getElementById("txPaymentMode").value;
+      const showPanel = !editingId && (paymentMode === "installment" || paymentMode === "fixed12");
+      panel.style.display = showPanel ? "block" : "none";
+      if (!showPanel) return;
 
-      const mode = document.getElementById("txReductionType").value;
-      const decayField = document.getElementById("reductionValueField");
-      const decayLabel = document.getElementById("txDecayLabel");
-      const count = Math.min(60, Math.max(2, parseInt(document.getElementById("txInstallments").value, 10) || 2));
-      const baseAmount = parseFloat(document.getElementById("txAmount").value) || 0;
+      const titleEl = panel.querySelector(".installment-panel-title");
+      const subgridEl = panel.querySelector(".installment-subgrid");
+      const customContainer = document.getElementById("customInstallmentsContainer");
 
-      if (mode === "percent") {
-        decayField.style.display = "flex";
-        decayLabel.textContent = "Redução mensal (% ao mês)";
-      } else if (mode === "fixed") {
-        decayField.style.display = "flex";
-        decayLabel.textContent = "Redução mensal fixa (R$ ao mês)";
+      if (paymentMode === "fixed12") {
+        titleEl.textContent = "Lançamento Fixo por 12 Meses (Mesmo Valor Todo Mês)";
+        subgridEl.style.display = "none";
+        customContainer.style.display = "none";
+        customContainer.innerHTML = "";
       } else {
-        decayField.style.display = "none";
+        titleEl.textContent = "Configuração do Parcelamento & Redução Mês a Mês";
+        subgridEl.style.display = "grid";
+        const mode = document.getElementById("txReductionType").value;
+        const decayField = document.getElementById("reductionValueField");
+        const decayLabel = document.getElementById("txDecayLabel");
+        const count = Math.min(60, Math.max(2, parseInt(document.getElementById("txInstallments").value, 10) || 2));
+        const baseAmount = parseFloat(document.getElementById("txAmount").value) || 0;
+
+        if (mode === "percent") {
+          decayField.style.display = "flex";
+          decayLabel.textContent = "Redução mensal (% ao mês)";
+        } else if (mode === "fixed") {
+          decayField.style.display = "flex";
+          decayLabel.textContent = "Redução mensal fixa (R$ ao mês)";
+        } else {
+          decayField.style.display = "none";
+        }
+
+        syncCustomInstallmentInputs(count, baseAmount);
       }
 
-      syncCustomInstallmentInputs(count, baseAmount);
-
-      const schedule = computeInstallmentsSchedule();
+      const schedule = computeMultiMonthSchedule();
       const totalSum = schedule.reduce((acc, s) => acc + s.amount, 0);
-      document.getElementById("installmentTotalSummary").textContent =
-        `Total das ${schedule.length} parcelas: ${formatBRL(totalSum)}`;
+      const summaryLabel = paymentMode === "fixed12"
+        ? `Total em 12 meses: ${formatBRL(totalSum)}`
+        : `Total das ${schedule.length} parcelas: ${formatBRL(totalSum)}`;
+      document.getElementById("installmentTotalSummary").textContent = summaryLabel;
 
       const previewEl = document.getElementById("installmentPreviewList");
       previewEl.innerHTML = schedule
@@ -1513,11 +1545,11 @@
         return;
       }
 
-      if (paymentMode === "installment") {
-        const schedule = computeInstallmentsSchedule();
+      if (paymentMode === "installment" || paymentMode === "fixed12") {
+        const schedule = computeMultiMonthSchedule();
         const hasInvalid = schedule.some((s) => isNaN(s.amount) || s.amount <= 0);
         if (hasInvalid) {
-          showToast("Verifique os valores das parcelas (devem ser maiores que zero).");
+          showToast("Verifique os valores dos meses/parcelas (devem ser maiores que zero).");
           return;
         }
         schedule.forEach((item, i) => {
@@ -1883,7 +1915,7 @@
     }
 
     function escapeJs(str) {
-      return String(str).split('\\').join('\\\\').split("'").join("\\'");
+      return String(str).split("\\").join("\\\\").split("'").join("\\'");
     }
 
     // Bind events
