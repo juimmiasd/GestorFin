@@ -151,12 +151,6 @@
       gap: 4px;
     }
 
-    .nav-bottom {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
     .nav-btn {
       width: 100%;
       display: flex;
@@ -810,6 +804,97 @@
       border: 1px solid rgba(0, 0, 0, 0.15);
     }
 
+    /* Simulador "Será que dá?" */
+    .verdict-banner {
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .verdict-banner.viavel {
+      background: linear-gradient(120deg, #065f46 0%, #059669 60%, #10b981 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.22);
+    }
+
+    .verdict-banner.apertado {
+      background: linear-gradient(120deg, #9a3412 0%, #d97706 60%, #f59e0b 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.22);
+    }
+
+    .verdict-banner.inviavel {
+      background: linear-gradient(120deg, #7f1d1d 0%, #b91c1c 60%, #e11d48 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(185, 28, 28, 0.25);
+    }
+
+    .verdict-badge-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .verdict-headline {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .verdict-subtext {
+      font-size: 13px;
+      opacity: 0.95;
+      margin-top: 4px;
+      color: #ffffff;
+    }
+
+    .verdict-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .verdict-chip {
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .wish-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .wish-item-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -871,6 +956,9 @@
         <button class="nav-btn" type="button" data-view="contas">
           <span>🧾 Contas a Pagar</span>
         </button>
+        <button class="nav-btn" type="button" data-view="desejos">
+          <span>🎯 Será que dá?</span>
+        </button>
         <button class="nav-btn" type="button" data-view="nuvem">
           <span>☁️ Categorias & Nuvem</span>
         </button>
@@ -893,6 +981,7 @@
           <button class="tab-btn active" type="button" data-view="overview">Resumo</button>
           <button class="tab-btn" type="button" data-view="lancamentos">Lançamentos</button>
           <button class="tab-btn" type="button" data-view="contas">Contas a Pagar</button>
+          <button class="tab-btn" type="button" data-view="desejos">Será que dá?</button>
           <button class="tab-btn" type="button" data-view="nuvem">Nuvem & Backup</button>
         </div>
 
@@ -1198,6 +1287,154 @@
           </article>
         </section>
 
+        <!-- VIEW 3B: SERÁ QUE DÁ? (SIMULADOR DE COMPRA / MEUS DESEJOS) -->
+        <section class="view-panel" id="view-desejos">
+          <div class="verdict-banner viavel" id="wishVerdictBanner">
+            <div>
+              <span class="verdict-badge-pill" id="wishVerdictTag">Análise em tempo real</span>
+              <div class="verdict-headline" id="wishVerdictTitle">Informe o valor para testar se cabe no mês</div>
+              <div class="verdict-subtext" id="wishVerdictDesc">
+                O simulador cruza as parcelas com as entradas e despesas reais já lançadas em cada mês.
+              </div>
+            </div>
+            <div class="verdict-metrics">
+              <div class="verdict-chip" id="wishChipParcela">Parcela: R$ 0,00</div>
+              <div class="verdict-chip" id="wishChipTotal">Total c/ taxa: R$ 0,00</div>
+              <div class="verdict-chip" id="wishChipWorstMonth">Menor folga: R$ 0,00</div>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>🎯 Será que dá? — Simulador de Compra</h2>
+              <span style="font-size: 12px; color: var(--text-muted);">
+                Teste apenas pelo valor sem afetar seus lançamentos reais
+              </span>
+            </div>
+
+            <form id="wishForm" class="form-grid">
+              <div class="field">
+                <label for="wishLabel">Apelido (opcional)</label>
+                <input
+                  type="text"
+                  id="wishLabel"
+                  class="text-input"
+                  placeholder="Ex.: Desejo #1, Compra..."
+                  value="Desejo #1"
+                />
+              </div>
+
+              <div class="field">
+                <label for="wishAmount">Valor da compra (R$)</label>
+                <input
+                  type="number"
+                  id="wishAmount"
+                  class="number-input"
+                  step="0.01"
+                  min="1"
+                  placeholder="2500,00"
+                  value="2400"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="wishInstallments">Em quantas vezes (meses)</label>
+                <input
+                  type="number"
+                  id="wishInstallments"
+                  class="number-input"
+                  min="1"
+                  max="60"
+                  value="6"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="wishPercentType">Ajuste / Porcentagem</label>
+                <select id="wishPercentType" class="select-input">
+                  <option value="total_markup">Acréscimo total (% sobre o valor)</option>
+                  <option value="monthly_compound">Juros compostos (% ao mês)</option>
+                  <option value="discount">Desconto (% sobre o valor)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="wishPercent">Porcentagem (%)</label>
+                <input
+                  type="number"
+                  id="wishPercent"
+                  class="number-input"
+                  step="0.01"
+                  min="0"
+                  max="300"
+                  value="0"
+                />
+              </div>
+
+              <div class="field">
+                <label for="wishStartMonth">Mês da 1ª parcela</label>
+                <input type="month" id="wishStartMonth" class="month-input" required />
+              </div>
+
+              <div class="field">
+                <label for="wishSafetyMargin">Folga mínima desejada/mês (R$)</label>
+                <input
+                  type="number"
+                  id="wishSafetyMargin"
+                  class="number-input"
+                  step="10"
+                  min="0"
+                  value="200"
+                />
+              </div>
+
+              <div class="field">
+                <label for="wishCategory">Categoria (se decidir comprar)</label>
+                <select id="wishCategory" class="select-input"></select>
+              </div>
+            </form>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+              <button class="btn-secondary" type="button" id="saveWishBtn">Guardar na Lista de Desejos</button>
+              <button class="btn-primary" type="button" id="approveWishBtn">Aprovar e Lançar nas Despesas</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Impacto Mês a Mês no Seu Orçamento</h2>
+              <span id="wishMaxAffordableHint" style="font-size: 12px; font-weight: 700; color: var(--primary);"></span>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Parcela</th>
+                    <th>Mês</th>
+                    <th>Entradas do Mês</th>
+                    <th>Despesas Atuais</th>
+                    <th>Saldo Antes</th>
+                    <th>Parcela Simulada</th>
+                    <th>Saldo Depois</th>
+                    <th>Resultado</th>
+                  </tr>
+                </thead>
+                <tbody id="wishBreakdownBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Meus Desejos Guardados</h2>
+              <span id="savedWishesCount" style="font-size: 12px; color: var(--text-muted);">0 guardados</span>
+            </div>
+            <div id="savedWishesList" class="wish-cards-grid"></div>
+          </article>
+        </section>
+
         <!-- VIEW 4: CATEGORIAS & NUVEM (APPS SCRIPT + JSON + LOCALSTORAGE) -->
         <section class="view-panel" id="view-nuvem">
           <article class="card">
@@ -1314,6 +1551,7 @@
 
     const SEED_DATA = {
       categories: [...DEFAULT_CATEGORIES],
+      wishes: [],
       transactions: [
         {
           id: "tx-1",
@@ -1368,6 +1606,7 @@
           categories: Array.isArray(parsed.categories) && parsed.categories.length
             ? parsed.categories
             : [...DEFAULT_CATEGORIES],
+          wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
         };
       } catch {
@@ -1492,10 +1731,19 @@
     }
 
     function renderCategories() {
-      const select = document.getElementById("txCategory");
-      select.innerHTML = state.categories
+      const catOptionsHtml = state.categories
         .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
         .join("");
+      const select = document.getElementById("txCategory");
+      select.innerHTML = catOptionsHtml;
+      const wishCatSelect = document.getElementById("wishCategory");
+      if (wishCatSelect) {
+        const prevWishCat = wishCatSelect.value;
+        wishCatSelect.innerHTML = catOptionsHtml;
+        if (prevWishCat && state.categories.includes(prevWishCat)) {
+          wishCatSelect.value = prevWishCat;
+        }
+      }
 
       const list = document.getElementById("categoryList");
       list.innerHTML = state.categories
@@ -1519,7 +1767,7 @@
       state.categories = state.categories.filter((c) => c !== catName);
       saveState(true);
       renderInstallmentPreview();
-    renderAll();
+      renderAll();
     }
 
     function addMonthToDate(dateStr, monthsToAdd) {
@@ -2048,6 +2296,313 @@
         .join("");
     }
 
+    // Simulador "Será que dá?" / Meus Desejos
+    function addMonthsToYm(ym, offset) {
+      const [yStr, mStr] = ym.split("-");
+      const y = parseInt(yStr, 10);
+      const m = parseInt(mStr, 10) - 1 + offset;
+      const d = new Date(y, m, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getMonthCashflow(ym) {
+      let income = 0;
+      let expense = 0;
+      state.transactions.forEach((tx) => {
+        if ((tx.date || "").startsWith(ym)) {
+          const val = Number(tx.amount || 0);
+          if (tx.type === "income") income += val;
+          else expense += val;
+        }
+      });
+      return {
+        income: Number(income.toFixed(2)),
+        expense: Number(expense.toFixed(2)),
+        balance: Number((income - expense).toFixed(2)),
+      };
+    }
+
+    function evaluateWishSimulation(params) {
+      const baseAmount = Math.max(0, Number(params.amount) || 0);
+      const count = Math.min(60, Math.max(1, parseInt(params.installments, 10) || 1));
+      const pct = Math.max(0, Number(params.percent) || 0);
+      const pctType = params.percentType || "total_markup";
+      const startYm = params.startMonth || new Date().toISOString().slice(0, 7);
+      const safetyMargin = Math.max(0, Number(params.safetyMargin) || 0);
+
+      let totalAmount = baseAmount;
+      let installmentAmount = baseAmount / count;
+
+      if (pctType === "total_markup") {
+        totalAmount = baseAmount * (1 + pct / 100);
+        installmentAmount = totalAmount / count;
+      } else if (pctType === "discount") {
+        totalAmount = baseAmount * Math.max(0, 1 - pct / 100);
+        installmentAmount = totalAmount / count;
+      } else if (pctType === "monthly_compound") {
+        const i = pct / 100;
+        if (i === 0) {
+          installmentAmount = baseAmount / count;
+        } else {
+          installmentAmount = (baseAmount * i) / (1 - Math.pow(1 + i, -count));
+        }
+        totalAmount = installmentAmount * count;
+      }
+
+      totalAmount = Number(totalAmount.toFixed(2));
+      installmentAmount = Number(installmentAmount.toFixed(2));
+
+      const rows = [];
+      let minBalanceAfter = Infinity;
+      let minBalanceBefore = Infinity;
+      let negativeMonths = [];
+      let tightMonths = [];
+
+      for (let idx = 0; idx < count; idx++) {
+        const ym = addMonthsToYm(startYm, idx);
+        const cf = getMonthCashflow(ym);
+        const balanceAfter = Number((cf.balance - installmentAmount).toFixed(2));
+
+        if (balanceAfter < minBalanceAfter) minBalanceAfter = balanceAfter;
+        if (cf.balance < minBalanceBefore) minBalanceBefore = cf.balance;
+
+        let status = "ok";
+        if (balanceAfter < 0) {
+          status = "negative";
+          negativeMonths.push(ym);
+        } else if (balanceAfter < safetyMargin) {
+          status = "tight";
+          tightMonths.push(ym);
+        }
+
+        rows.push({
+          index: idx + 1,
+          total: count,
+          ym,
+          income: cf.income,
+          expense: cf.expense,
+          balanceBefore: cf.balance,
+          installmentAmount,
+          balanceAfter,
+          status,
+        });
+      }
+
+      if (minBalanceAfter === Infinity) minBalanceAfter = 0;
+      if (minBalanceBefore === Infinity) minBalanceBefore = 0;
+
+      const maxSafeInstallment = Math.max(0, Number((minBalanceBefore - safetyMargin).toFixed(2)));
+      const maxZeroInstallment = Math.max(0, Number(minBalanceBefore.toFixed(2)));
+
+      let verdict = "viavel";
+      let badge = "Pode comprar";
+      let title = "Sim! Cabe no seu orçamento mês a mês";
+      let description = `Todas as ${count} parcelas de ${formatBRL(installmentAmount)} deixam saldo positivo e respeitam sua folga mínima de ${formatBRL(safetyMargin)}.`;
+
+      if (baseAmount <= 0) {
+        verdict = "viavel";
+        badge = "Aguardando valor";
+        title = "Informe o valor da compra para simular";
+        description = "Preencha valor, parcelas e porcentagem para o app verificar cada mês.";
+      } else if (negativeMonths.length > 0) {
+        verdict = "inviavel";
+        badge = "Não dá agora";
+        title = "Não pode comprar nestas condições";
+        description = `O saldo fica negativo em ${negativeMonths.length} ${negativeMonths.length === 1 ? "mês" : "meses"} (${negativeMonths.slice(0, 3).join(", ")}). Parcela máxima para não negativar: ${formatBRL(maxZeroInstallment)}.`;
+      } else if (tightMonths.length > 0) {
+        verdict = "apertado";
+        badge = "Atenção — Apertado";
+        title = "Dá para pagar, mas aperta a sua folga";
+        description = `Não negativa, mas fica abaixo da folga de ${formatBRL(safetyMargin)} em ${tightMonths.slice(0, 3).join(", ")}. Parcela confortável: até ${formatBRL(maxSafeInstallment)}.`;
+      }
+
+      return {
+        label: (params.label || "Desejo").trim() || "Desejo",
+        baseAmount,
+        count,
+        pct,
+        pctType,
+        startYm,
+        safetyMargin,
+        totalAmount,
+        installmentAmount,
+        minBalanceAfter,
+        maxSafeInstallment,
+        maxZeroInstallment,
+        verdict,
+        badge,
+        title,
+        description,
+        rows,
+      };
+    }
+
+    function readWishFormParams() {
+      return {
+        label: document.getElementById("wishLabel").value,
+        amount: document.getElementById("wishAmount").value,
+        installments: document.getElementById("wishInstallments").value,
+        percentType: document.getElementById("wishPercentType").value,
+        percent: document.getElementById("wishPercent").value,
+        startMonth: document.getElementById("wishStartMonth").value,
+        safetyMargin: document.getElementById("wishSafetyMargin").value,
+        category: document.getElementById("wishCategory").value,
+      };
+    }
+
+    function renderWishSimulator() {
+      const banner = document.getElementById("wishVerdictBanner");
+      if (!banner) return;
+
+      const sim = evaluateWishSimulation(readWishFormParams());
+
+      banner.classList.remove("viavel", "apertado", "inviavel");
+      banner.classList.add(sim.verdict);
+
+      document.getElementById("wishVerdictTag").textContent = sim.badge;
+      document.getElementById("wishVerdictTitle").textContent = sim.title;
+      document.getElementById("wishVerdictDesc").textContent = sim.description;
+
+      document.getElementById("wishChipParcela").textContent = `Parcela: ${sim.count}x ${formatBRL(sim.installmentAmount)}`;
+      document.getElementById("wishChipTotal").textContent = `Total c/ taxa: ${formatBRL(sim.totalAmount)}`;
+      document.getElementById("wishChipWorstMonth").textContent = `Menor folga: ${formatBRL(sim.minBalanceAfter)}`;
+
+      document.getElementById("wishMaxAffordableHint").textContent =
+        `Teto confortável: ${formatBRL(sim.maxSafeInstallment)}/mês | Limite máximo: ${formatBRL(sim.maxZeroInstallment)}/mês`;
+
+      const tbody = document.getElementById("wishBreakdownBody");
+      tbody.innerHTML = sim.rows
+        .map((r) => {
+          const statusBadge =
+            r.status === "negative"
+              ? `<span class="badge-type badge-expense">Negativo</span>`
+              : r.status === "tight"
+              ? `<span class="badge-type" style="background:var(--warning-bg);color:var(--warning);">Apertado</span>`
+              : `<span class="badge-type badge-income">Dá para pagar</span>`;
+
+          return `
+            <tr>
+              <td><strong>${r.index}/${r.total}</strong></td>
+              <td>${escapeHtml(formatMonthLabel(r.ym))}</td>
+              <td class="positive">${formatBRL(r.income)}</td>
+              <td class="negative">${formatBRL(r.expense)}</td>
+              <td style="font-weight:600;">${formatBRL(r.balanceBefore)}</td>
+              <td class="negative" style="font-weight:700;">- ${formatBRL(r.installmentAmount)}</td>
+              <td style="font-weight:800;" class="${r.balanceAfter < 0 ? "negative" : "positive"}">
+                ${formatBRL(r.balanceAfter)}
+              </td>
+              <td>${statusBadge}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      renderSavedWishes();
+    }
+
+    function renderSavedWishes() {
+      const container = document.getElementById("savedWishesList");
+      const countBadge = document.getElementById("savedWishesCount");
+      if (!container || !countBadge) return;
+
+      const list = Array.isArray(state.wishes) ? state.wishes : [];
+      countBadge.textContent = `${list.length} ${list.length === 1 ? "guardado" : "guardados"}`;
+
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">Nenhum desejo guardado ainda. Simule um valor acima e clique em "Guardar na Lista de Desejos".</p>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((w) => {
+          const sim = evaluateWishSimulation(w);
+          const pillStyle =
+            sim.verdict === "inviavel"
+              ? "background:var(--danger-bg);color:var(--danger);"
+              : sim.verdict === "apertado"
+              ? "background:var(--warning-bg);color:var(--warning);"
+              : "background:var(--success-bg);color:var(--success);";
+
+          return `
+            <div class="wish-item-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong style="font-size:14px;">${escapeHtml(w.label || "Desejo")}</strong>
+                  <span class="badge-type" style="${pillStyle}">${escapeHtml(sim.badge)}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);">
+                  Base: <strong>${formatBRL(w.amount)}</strong> • ${sim.count}x de <strong>${formatBRL(sim.installmentAmount)}</strong>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                  Início: ${escapeHtml(w.startMonth)} • Menor saldo: <strong class="${sim.minBalanceAfter < 0 ? "negative" : "positive"}">${formatBRL(sim.minBalanceAfter)}</strong>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button class="btn-secondary" type="button" onclick="loadWishIntoSimulator('${escapeJs(w.id)}')">Simular</button>
+                <button class="btn-primary" type="button" style="padding:6px 10px;font-size:12px;" onclick="approveSavedWish('${escapeJs(w.id)}')">Comprar</button>
+                <button class="btn-danger-sm" type="button" onclick="deleteSavedWish('${escapeJs(w.id)}')">Remover</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function loadWishIntoSimulator(id) {
+      const w = (state.wishes || []).find((item) => item.id === id);
+      if (!w) return;
+      document.getElementById("wishLabel").value = w.label || "Desejo";
+      document.getElementById("wishAmount").value = w.amount;
+      document.getElementById("wishInstallments").value = w.installments;
+      document.getElementById("wishPercentType").value = w.percentType || "total_markup";
+      document.getElementById("wishPercent").value = w.percent || 0;
+      document.getElementById("wishStartMonth").value = w.startMonth;
+      document.getElementById("wishSafetyMargin").value = w.safetyMargin ?? 200;
+      if (w.category && state.categories.includes(w.category)) {
+        document.getElementById("wishCategory").value = w.category;
+      }
+      renderWishSimulator();
+      showToast(`Simulação "${w.label}" carregada.`);
+    }
+
+    function deleteSavedWish(id) {
+      state.wishes = (state.wishes || []).filter((item) => item.id !== id);
+      saveState(true);
+      renderWishSimulator();
+    }
+
+    function approveWishToTransactions(params) {
+      const sim = evaluateWishSimulation(params);
+      if (sim.baseAmount <= 0) {
+        showToast("Informe um valor maior que zero.");
+        return;
+      }
+      const category = params.category || state.categories[0] || "Outros";
+      sim.rows.forEach((r, idx) => {
+        state.transactions.unshift({
+          id: `tx-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          type: "expense",
+          description: sim.count > 1 ? `${sim.label} (${r.index}/${r.total})` : sim.label,
+          category,
+          date: `${r.ym}-10`,
+          amount: r.installmentAmount,
+          paid: false,
+        });
+      });
+      saveState(true);
+      renderAll();
+      showToast(`"${sim.label}" lançado em ${sim.count} ${sim.count === 1 ? "mês" : "meses"}!`);
+    }
+
+    function approveSavedWish(id) {
+      const w = (state.wishes || []).find((item) => item.id === id);
+      if (!w) return;
+      approveWishToTransactions(w);
+      state.wishes = (state.wishes || []).filter((item) => item.id !== id);
+      saveState(false);
+      renderWishSimulator();
+    }
+
     function renderAll() {
       updateMonthDisplay();
       renderCategories();
@@ -2055,6 +2610,7 @@
       renderOverview(filtered);
       renderTransactionsTable(filtered);
       renderBills(filtered);
+      renderWishSimulator();
     }
 
     // Cloud Sync (Google Apps Script)
@@ -2109,6 +2665,7 @@
             categories: Array.isArray(incoming.categories) && incoming.categories.length
               ? incoming.categories
               : [...DEFAULT_CATEGORIES],
+            wishes: Array.isArray(incoming.wishes) ? incoming.wishes : (state.wishes || []),
             transactions: incoming.transactions,
           };
           saveState(false, true);
@@ -2211,6 +2768,7 @@
               categories: Array.isArray(parsed.categories) && parsed.categories.length
                 ? parsed.categories
                 : [...DEFAULT_CATEGORIES],
+              wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
               transactions: parsed.transactions,
             };
             saveState(true);
@@ -2232,10 +2790,46 @@
       renderAll();
     });
 
+    ["wishLabel", "wishAmount", "wishInstallments", "wishPercentType", "wishPercent", "wishStartMonth", "wishSafetyMargin", "wishCategory"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", renderWishSimulator);
+        el.addEventListener("change", renderWishSimulator);
+      }
+    });
+
+    document.getElementById("saveWishBtn").addEventListener("click", () => {
+      const params = readWishFormParams();
+      if ((Number(params.amount) || 0) <= 0) {
+        showToast("Informe o valor da compra para guardar.");
+        return;
+      }
+      if (!Array.isArray(state.wishes)) state.wishes = [];
+      state.wishes.unshift({
+        id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        label: (params.label || `Desejo #${state.wishes.length + 1}`).trim(),
+        amount: Number(params.amount),
+        installments: Math.min(60, Math.max(1, parseInt(params.installments, 10) || 1)),
+        percentType: params.percentType,
+        percent: Number(params.percent) || 0,
+        startMonth: params.startMonth || new Date().toISOString().slice(0, 7),
+        safetyMargin: Number(params.safetyMargin) || 0,
+        category: params.category || state.categories[0] || "Outros",
+      });
+      saveState(true);
+      renderWishSimulator();
+    });
+
+    document.getElementById("approveWishBtn").addEventListener("click", () => {
+      approveWishToTransactions(readWishFormParams());
+    });
+
     // Init
     const now = new Date();
     document.getElementById("txDate").value = now.toISOString().slice(0, 10);
     selectedMonthYm = now.toISOString().slice(0, 7);
+    const wishStartEl = document.getElementById("wishStartMonth");
+    if (wishStartEl) wishStartEl.value = selectedMonthYm;
     document.getElementById("scriptUrlInput").value = getScriptUrl();
     applyTheme(localStorage.getItem(THEME_KEY) || "indigo");
     renderInstallmentPreview();
