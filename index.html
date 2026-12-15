@@ -128,7 +128,7 @@ function flushBeacon(){
   const c=S.sync||{};
   if(!c.auto||!c.url||(!syncDirty&&!st))return;
   clearTimeout(st);st=null;
-  const payload=JSON.stringify({token:c.token||'',data:JSON.parse(dump())});
+  const payload=JSON.stringify({data:JSON.parse(dump())});
   try{
     if(navigator.sendBeacon){
       const blob=new Blob([payload],{type:'text/plain;charset=utf-8'});
@@ -294,16 +294,15 @@ function vSet(){const ex=S.tx.some(t=>t.ex)||S.goals.some(g=>g.ex);
 <div class="cd"><h2>Categorias de despesa</h2><div class="chips">${chips('out')}</div><div class="bar"><input id="c-out" placeholder="Nova categoria" style="flex:1"><button class="bt s" onclick="addCat('out')">Adicionar</button></div></div>
 <div class="cd"><h2>Categorias de receita</h2><div class="chips">${chips('in')}</div><div class="bar"><input id="c-in" placeholder="Nova categoria" style="flex:1"><button class="bt s" onclick="addCat('in')">Adicionar</button></div></div>
 <div class="cd"><h2>Importar planilha Excel</h2><p class="mu" style="margin-bottom:8px">Primeira aba, com colunas como Data, Descrição, Valor, Categoria e, se tiver, Tipo (entrada ou despesa). Sem a coluna Tipo, valores negativos viram despesas e positivos viram entradas.</p><input type="file" accept=".xlsx,.xls,.csv" onchange="impX(this)"></div>
-<div class="cd"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Cole o endereço do app da web e a mesma senha do código. Assim os dados ficam iguais em todos os aparelhos.</p><div class="fg"><label class="w">Endereço do Apps Script (termina em /exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label><label class="w">Senha<input id="sync-tok" value="${esc((S.sync||{}).token)}" oninput="setSync('token',this.value,true)" onchange="setSync('token',this.value)"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Enviar automaticamente a cada alteração</label><div class="bar"><button class="bt s" onclick="push(1)">Enviar agora</button><button class="bt s" onclick="pull()">Baixar da planilha</button></div></div>
+<div class="cd"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Cole o endereço do app da web. Assim os dados ficam iguais em todos os aparelhos.</p><div class="fg"><label class="w">Endereço do Apps Script (termina em /exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Enviar automaticamente a cada alteração</label><div class="bar"><button class="bt s" onclick="push(1)">Enviar agora</button><button class="bt s" onclick="pull()">Baixar da planilha</button></div></div>
 <div class="cd"><h2>Backup</h2><textarea id="bk" aria-label="Backup em texto"></textarea><div class="bar" style="margin-top:8px"><button class="bt s" onclick="$('#bk').value=dump();dl()">Gerar backup</button><button class="bt s" onclick="rest()">Restaurar</button></div></div>
 <div class="cd"><h2>Dados</h2><div class="bar">${ex?'<button class="bt s" onclick="rmEx()">Remover exemplos</button>':'<button class="bt s" onclick="sample()">Carregar exemplo</button>'}<button class="bt s" onclick="wipe(this)">Apagar tudo</button></div></div></div>`}
 
 const dump=()=>{const d={...S};delete d.sync;delete d.del;return JSON.stringify(d)};
 function readSyncInputs(){
   S.sync=S.sync||{};
-  const u=$('#sync-url'),tk=$('#sync-tok');
+  const u=$('#sync-url');
   if(u)S.sync.url=u.value.trim();
-  if(tk)S.sync.token=tk.value;
 }
 function setSync(k,v,silent=false){
   S.sync=S.sync||{};
@@ -323,7 +322,7 @@ async function push(m=0){
   syncing=true;syncDirty=false;
   setSyncUI('busy','Sincronizando...');
   try{
-    const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:c.token||'',data:JSON.parse(dump())})});
+    const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({data:JSON.parse(dump())})});
     const j=await r.json();
     if(j.ok){
       S.del={tx:[],goals:[]};
@@ -375,7 +374,7 @@ async function pull(){
   if(!c.url)return toast('Cole o endereço do Apps Script.');
   setSyncUI('busy','Baixando...');
   try{
-    const r=await fetch(c.url+'?action=load&token='+encodeURIComponent(c.token||''));
+    const r=await fetch(c.url+'?action=load');
     const j=await r.json();
     if(!j.ok){setSyncUI('err','Erro ao baixar');return toast('Erro: '+j.error)}
     if(!j.data){setSyncUI('ok','Nuvem vazia');return toast('A planilha ainda está vazia.')}
