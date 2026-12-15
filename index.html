@@ -50,6 +50,16 @@ label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
 input,select,textarea{font:inherit;color:var(--ink);background:#f6f8fd;border:1px solid var(--ln);border-radius:12px;padding:10px;width:100%;min-height:40px}
 input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 textarea{font:12px/1.4 monospace;min-height:80px}
+.mlist{background:#f6f8fd;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mlist[hidden]{display:none}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.mhead button{background:none;border:0;color:#0b8f80;font:600 12px "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:2px 4px}
+.mrows{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.mrow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:6px 10px}
+.mrow span{flex:1;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.mrow small{color:var(--mu);font-size:11.5px}
+.mrow input{width:118px;min-height:34px;padding:6px 8px;text-align:right;font-weight:600}
+.mtot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding-top:4px;border-top:1px solid var(--ln)}
 .bt{background:linear-gradient(135deg,#18207f,#2a3aa8);color:#fff;border:0;border-radius:14px;padding:11px 18px;font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}.bt.s{background:var(--tl);color:#0b8f80}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .al{background:#ffeef0;border:1px solid #ffd3d9;color:#a8283b}.al .ik,.al a{color:var(--red)}
@@ -79,6 +89,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const uid=()=>Math.random().toString(36).slice(2,9),rnd=v=>Math.round(v*100)/100,pad=n=>String(n).padStart(2,'0');
 const num=s=>{s=String(s??'').trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
+const fmtIn=v=>v?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 const now=new Date(),today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 let cur=today.slice(0,7),tab='home',ht='ov',lf='all',q='',allM=false,showF=false,resetArm=false;
@@ -202,14 +213,62 @@ function vFlow(){const s=stats(),nx=S.tx.filter(t=>t.type==='out'&&!t.paid&&t.da
 <div class="cd dk"><h2>Últimos 6 meses</h2>${lines()}<small style="color:#9fb0ff">Verde: receitas. Rosa: despesas.</small></div>
 <div class="cd" id="bud"><h2>Orçamento por categoria</h2>${bud}</div></div>`}
 
-function form(){return `<div class="cd"><h2>Novo lançamento</h2><div class="fg"><label>Tipo<select id="f-type" onchange="catOpts()"><option value="out">Despesa</option><option value="in">Entrada</option></select></label><label>Valor (R$)<input id="f-val" inputmode="decimal" placeholder="0,00"></label><label class="w">Descrição<input id="f-desc" autocomplete="off"></label><label>Categoria<select id="f-cat"></select></label><label>Data<input type="date" id="f-date" value="${cur===today.slice(0,7)?today:cur+'-01'}"></label><label>Modalidade<select id="f-mode" onchange="modeUI()"><option value="one">Único</option><option value="inst">Parcelado, valor fixo</option><option value="fixed">Fixo por 12 meses</option><option value="dec">Parcelado, com redução</option></select></label><label>Situação<select id="f-paid"><option value="0">Em aberto</option><option value="1">Pago ou recebido</option></select></label><label id="f-nw" hidden>Parcelas<input id="f-n" type="number" min="2" max="120" value="6"></label><label id="f-rw" hidden>Redução ao mês (%)<input id="f-red" inputmode="decimal" value="5"></label></div><button class="bt" onclick="addTx()">Salvar lançamento</button></div>`}
+function form(){return `<div class="cd"><h2>Novo lançamento</h2><div class="fg"><label>Tipo<select id="f-type" onchange="catOpts()"><option value="out">Despesa</option><option value="in">Entrada</option></select></label><label>Valor base (R$)<input id="f-val" inputmode="decimal" placeholder="0,00" oninput="buildMonthVals(true)"></label><label class="w">Descrição<input id="f-desc" autocomplete="off"></label><label>Categoria<select id="f-cat"></select></label><label>Data<input type="date" id="f-date" value="${cur===today.slice(0,7)?today:cur+'-01'}" onchange="buildMonthVals(true)"></label><label>Modalidade<select id="f-mode" onchange="modeUI()"><option value="one">Único</option><option value="inst">Parcelado, valor fixo</option><option value="fixed">Fixo por 12 meses</option><option value="dec">Parcelado, com redução</option></select></label><label>Situação<select id="f-paid"><option value="0">Em aberto</option><option value="1">Pago ou recebido</option></select></label><label id="f-nw" hidden>Parcelas<input id="f-n" type="number" min="2" max="120" value="6" oninput="buildMonthVals(true)"></label><label id="f-rw" hidden>Redução ao mês (%)<input id="f-red" inputmode="decimal" value="0" oninput="buildMonthVals(true)"></label><div id="f-mw" class="w mlist" hidden><div class="mhead"><span>Valores mês a mês (edite cada parcela)</span><button type="button" onclick="buildMonthVals(false)">Recalcular</button></div><div id="f-mrows" class="mrows"></div><div class="mtot"><span>Total das parcelas</span><b id="f-mtot">R$ 0,00</b></div></div></div><button class="bt" onclick="addTx()">Salvar lançamento</button></div>`}
 function catOpts(){$('#f-cat').innerHTML=S.cats[$('#f-type').value].map(c=>`<option>${esc(c)}</option>`).join('')}
-function modeUI(){const m=$('#f-mode').value;$('#f-nw').hidden=!(m==='inst'||m==='dec');$('#f-rw').hidden=m!=='dec'}
+function modeUI(){
+  const m=$('#f-mode').value;
+  $('#f-nw').hidden=!(m==='inst'||m==='dec');
+  $('#f-rw').hidden=m!=='dec';
+  $('#f-mw').hidden=m!=='dec';
+  if(m==='dec')buildMonthVals(true);
+}
+function buildMonthVals(keepManual=true){
+  const box=$('#f-mrows');
+  if(!box||$('#f-mode').value!=='dec')return;
+  const n=Math.max(2,Math.min(120,parseInt($('#f-n').value)||2));
+  const base=num($('#f-val').value);
+  const red=num($('#f-red').value);
+  const date=$('#f-date').value||(cur===today.slice(0,7)?today:cur+'-01');
+  const anchorDay=Number(date.split('-')[2])||1;
+  const prev={};
+  if(keepManual){
+    box.querySelectorAll('input[data-idx]').forEach(inp=>{
+      if(inp.dataset.manual==='1')prev[inp.dataset.idx]=inp.value;
+    });
+  }
+  let html='';
+  for(let i=0;i<n;i++){
+    const dStr=addD(date,i,anchorDay);
+    const ym=dStr.slice(0,7);
+    const autoVal=rnd(Math.max(0,base*Math.pow(1-red/100,i)));
+    const hasManual=keepManual&&Object.prototype.hasOwnProperty.call(prev,i);
+    const valStr=hasManual?prev[i]:fmtIn(autoVal);
+    html+=`<div class="mrow"><span><b>${i+1}/${n}</b> · ${mShort(ym)}/${ym.slice(2,4)} <small>(${fd(dStr)})</small></span><input class="mval" data-idx="${i}" data-manual="${hasManual?'1':'0'}" inputmode="decimal" placeholder="0,00" value="${esc(valStr)}" oninput="this.dataset.manual='1';updMonthTot()" aria-label="Valor da parcela ${i+1}"></div>`;
+  }
+  box.innerHTML=html;
+  updMonthTot();
+}
+function updMonthTot(){
+  const box=$('#f-mrows'),totEl=$('#f-mtot');
+  if(!box||!totEl)return;
+  let total=0;
+  box.querySelectorAll('input.mval').forEach(inp=>{total+=num(inp.value)});
+  totEl.textContent=R(rnd(total));
+}
 function addTx(){const ty=$('#f-type').value,desc=$('#f-desc').value.trim(),val=num($('#f-val').value),date=$('#f-date').value,mode=$('#f-mode').value;
- if(!desc||!val||!date)return toast('Preencha descrição, data e valor.');
+ if(!desc||!date)return toast('Preencha descrição e data.');
  const n=mode==='one'?1:mode==='fixed'?12:Math.max(2,parseInt($('#f-n').value)||2),red=num($('#f-red').value),gid=uid(),ts=Date.now();
  const anchorDay=Number(date.split('-')[2]);
- for(let i=0;i<n;i++)S.tx.push({id:uid(),gid,upd:ts,type:ty,desc:desc+(n>1&&mode!=='fixed'?` (${i+1}/${n})`:''),cat:$('#f-cat').value,date:addD(date,i,anchorDay),val:rnd(Math.max(0,mode==='dec'?val*Math.pow(1-red/100,i):val)),paid:i===0&&$('#f-paid').value==='1'});
+ if(mode==='dec'){
+   const inputs=[...document.querySelectorAll('#f-mrows input.mval')];
+   if(inputs.length!==n)return toast('Confira as parcelas.');
+   const vals=inputs.map(inp=>rnd(Math.max(0,num(inp.value))));
+   if(!vals.some(v=>v>0))return toast('Informe o valor de pelo menos uma parcela.');
+   for(let i=0;i<n;i++)S.tx.push({id:uid(),gid,upd:ts,type:ty,desc:desc+` (${i+1}/${n})`,cat:$('#f-cat').value,date:addD(date,i,anchorDay),val:vals[i],paid:i===0&&$('#f-paid').value==='1'});
+ }else{
+   if(!val)return toast('Preencha descrição, data e valor.');
+   for(let i=0;i<n;i++)S.tx.push({id:uid(),gid,upd:ts,type:ty,desc:desc+(n>1&&mode!=='fixed'?` (${i+1}/${n})`:''),cat:$('#f-cat').value,date:addD(date,i,anchorDay),val:rnd(Math.max(0,val)),paid:i===0&&$('#f-paid').value==='1'});
+ }
  save();cur=date.slice(0,7);showF=false;toast(n>1?`${n} lançamentos criados.`:'Lançamento salvo.');render()}
 
 function paid(id){
