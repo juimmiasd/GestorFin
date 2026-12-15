@@ -169,7 +169,7 @@ try{
   S.goals.forEach(g=>{if(!g.upd)g.upd=1});
 }catch(e){}
 
-let st,syncState='idle',syncing=false,syncDirty=false,undoFn=null;
+let st,syncState='idle',syncing=false,syncDirty=false,lastPullAt=0,undoFn=null;
 function setSyncUI(state,label){
   syncState=state;
   const el=$('#sync-ind');
@@ -187,7 +187,7 @@ const save=(skipPush=false)=>{
     syncDirty=true;
     setSyncUI('pending','Pendente...');
     clearTimeout(st);
-    st=setTimeout(()=>push(0),2500);
+    st=setTimeout(()=>push(0),1800);
   }
 };
 
@@ -205,8 +205,6 @@ function flushBeacon(){
     syncDirty=false;
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushBeacon()});
-window.addEventListener('pagehide',flushBeacon);
 
 let tt;
 const toast=(m,undoCb=null)=>{
@@ -447,7 +445,7 @@ function vMore(){
 
   return topBar('Perfil, metas e ajustes',false)+`<div class="bd"><div class="cd half"><div class="cd-hd"><h2>Metas e cofres</h2><b>${R(allSaved)}</b></div>${goalsHtml||empty('Nenhuma meta cadastrada ainda.')}<div class="fg" style="margin-top:10px"><label class="w">Nova meta<input id="g-name" placeholder="Ex.: Reserva de emergência"></label><label>Objetivo (R$)<input id="g-val" inputmode="decimal" placeholder="0,00"></label><label>Prazo<input type="date" id="g-date"></label></div><button type="button" class="bt s" onclick="addGoal()">Criar meta</button></div>
 <div class="cd half"><h2>Seu nome</h2><input value="${esc(S.name)}" placeholder="Como quer ser chamado" onchange="S.name=this.value;save();render()" aria-label="Seu nome"><div style="margin-top:14px"><h2>Categorias de despesa</h2><div class="chips">${chips('out')}</div><div class="bar"><input id="c-out" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('out')">Adicionar</button></div></div><div style="margin-top:14px"><h2>Categorias de receita</h2><div class="chips">${chips('in')}</div><div class="bar"><input id="c-in" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('in')">Adicionar</button></div></div></div>
-<div class="cd half"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Conecte a URL /exec para sincronizar entre celular e computador.</p><div class="fg"><label class="w">URL do Apps Script (/exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Sincronizar automaticamente</label><div class="bar"><button type="button" class="bt s" onclick="push(1)">Enviar agora</button><button type="button" class="bt s" onclick="pull()">Baixar da planilha</button></div></div>
+<div class="cd half"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Conecte a URL /exec para sincronizar automaticamente no celular e no computador.</p><div class="fg"><label class="w">URL do Apps Script (/exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Sincronizar automaticamente</label><div class="bar"><button type="button" class="bt s" onclick="push(1)">Enviar agora</button><button type="button" class="bt s" onclick="pull({manual:true})">Baixar da planilha</button></div></div>
 <div class="cd half"><h2>Importar Excel / CSV</h2><input type="file" accept=".xlsx,.xls,.csv" onchange="impX(this)" style="margin-bottom:14px"><h2>Backup e dados</h2><textarea id="bk" aria-label="Backup em texto"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="bt s" onclick="$('#bk').value=dump();dl()">Gerar backup</button><button type="button" class="bt s" onclick="rest()">Restaurar</button>${ex?'<button type="button" class="bt s" onclick="rmEx()">Remover exemplos</button>':'<button type="button" class="bt s" onclick="sample()">Carregar exemplo</button>'}<button type="button" class="bt s" onclick="wipe(this)">Apagar tudo</button></div></div></div>`;
 }
 
@@ -474,6 +472,7 @@ function setSync(k,v,silent=false){
   S.sync=S.sync||{};S.sync[k]=v;
   if(silent){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}return}
   save();setSyncUI(syncState);
+  if(k==='url'&&v&&S.sync.auto)pull({silent:true});
 }
 
 async function push(m=0){
@@ -493,11 +492,11 @@ async function push(m=0){
       if(m===1)toast('Enviado para a planilha.');
     }else{
       setSyncUI('err','Erro ao sincronizar');
-      toast('Erro na nuvem: '+(j.error||'falha desconhecida'));
+      if(m===1)toast('Erro na nuvem: '+(j.error||'falha desconhecida'));
     }
   }catch(e){
     setSyncUI('err','Sem conexão');
-    toast('Falha ao sincronizar com a planilha.');
+    if(m===1)toast('Falha ao sincronizar com a planilha.');
   }finally{
     syncing=false;
     if(syncDirty){setSyncUI('pending','Pendente...');st=setTimeout(()=>push(0),1200)}
@@ -518,16 +517,39 @@ function mergeList(localArr,remoteArr,delArr){
   return{list:Array.from(map.values()),localAhead};
 }
 
-async function pull(){
+function isTypingField(){
+  const el=document.activeElement;
+  if(!el)return false;
+  const tag=el.tagName;
+  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||el.isContentEditable;
+}
+
+async function pull(opts={}){
+  const manual=!!opts.manual,silent=!!opts.silent;
   readSyncInputs();
   const c=S.sync||{};
-  if(!c.url)return toast('Cole o endereço do Apps Script.');
-  setSyncUI('busy','Baixando...');
+  if(!c.url){if(manual)toast('Cole o endereço do Apps Script.');return}
+  if(!manual&&!c.auto)return;
+  if(syncing||syncDirty)return;
+  const nowMs=Date.now();
+  if(!manual&&!silent&&(nowMs-lastPullAt<8000))return;
+  lastPullAt=nowMs;
+  syncing=true;
+  if(!silent)setSyncUI('busy','Sincronizando...');
   try{
-    const r=await fetch(c.url+'?action=load');
+    const sep=c.url.includes('?')?'&':'?';
+    const r=await fetch(`${c.url}${sep}action=load&_t=${nowMs}`);
     const j=await r.json();
-    if(!j.ok){setSyncUI('err','Erro ao baixar');return toast('Erro: '+j.error)}
-    if(!j.data){setSyncUI('ok','Nuvem vazia');return toast('A planilha ainda está vazia.')}
+    if(!j.ok){
+      setSyncUI('err','Erro ao baixar');
+      if(manual)toast('Erro: '+j.error);
+      return;
+    }
+    if(!j.data){
+      setSyncUI('ok','Nuvem vazia');
+      if(manual)toast('A planilha ainda está vazia.');
+      return;
+    }
     const rem=j.data;
     const txM=mergeList(S.tx,rem.tx,S.del&&S.del.tx);
     const glM=mergeList(S.goals,rem.goals,S.del&&S.del.goals);
@@ -536,19 +558,42 @@ async function pull(){
       in:Array.from(new Set([...(rem.cats&&rem.cats.in||DEF.cats.in),...(S.cats.in||[])]))
     };
     const mergedBud=Object.assign({},rem.bud||{},S.bud||{});
+    const beforeDump=dump();
     S=Object.assign(JSON.parse(JSON.stringify(DEF)),rem,{
       name:S.name||rem.name||'',cats:mergedCats,bud:mergedBud,
       tx:txM.list,goals:glM.list,del:S.del||{tx:[],goals:[]},sync:c
     });
+    const changed=dump()!==beforeDump;
     localStorage.setItem(K,JSON.stringify(S));
-    render();
-    if((txM.localAhead||glM.localAhead)&&c.auto){toast('Dados mesclados. Enviando alterações locais...');push(0)}
-    else{setSyncUI('ok','Nuvem ok');toast('Dados baixados e mesclados.')}
+    if(changed&&!isTypingField())render();
+    if((txM.localAhead||glM.localAhead)&&c.auto){
+      syncing=false;
+      if(manual)toast('Dados mesclados. Enviando alterações locais...');
+      push(0);
+      return;
+    }
+    setSyncUI('ok','Nuvem ok');
+    if(manual)toast('Dados baixados e sincronizados.');
   }catch(e){
     setSyncUI('err','Sem conexão');
-    toast('Não foi possível conectar à planilha.');
+    if(manual)toast('Não foi possível conectar à planilha.');
+  }finally{
+    syncing=false;
   }
 }
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')flushBeacon();
+  else if(S.sync&&S.sync.auto&&S.sync.url)pull({silent:true});
+});
+window.addEventListener('focus',()=>{if(S.sync&&S.sync.auto&&S.sync.url)pull({silent:true})});
+window.addEventListener('online',()=>{if(S.sync&&S.sync.auto&&S.sync.url)pull({silent:true})});
+window.addEventListener('pagehide',flushBeacon);
+setInterval(()=>{
+  if(document.visibilityState==='visible'&&S.sync&&S.sync.auto&&S.sync.url&&!syncDirty&&!syncing){
+    pull({silent:true});
+  }
+},20000);
 
 function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='gestor-backup.json';a.click()}catch(e){}toast('Backup gerado.')}
 function rest(){try{const s=JSON.parse($('#bk').value);if(!Array.isArray(s.tx))throw 0;const ts=Date.now();s.tx.forEach(t=>{if(!t.upd)t.upd=ts});(s.goals||[]).forEach(g=>{if(!g.upd)g.upd=ts});S=Object.assign(JSON.parse(JSON.stringify(DEF)),s,{del:{tx:[],goals:[]},sync:S.sync});save();render();toast('Backup restaurado.')}catch(e){toast('Texto de backup inválido.')}}
@@ -575,4 +620,5 @@ function go(k){tab=k;resetArm=false;render();scrollTo(0,0)}
 function mv(n){cur=addM(cur,n);render()}
 function render(){const fn={home:vHome,wallet:vWallet,led:vLed,flow:vFlow,more:vMore}[tab];if(fn)$('#app').innerHTML=fn();nav();setSyncUI(syncState);if(tab==='led'&&showF){catOpts();modeUI()}if(tab==='flow')sim()}
 render();
+if(S.sync&&S.sync.auto&&S.sync.url)pull({silent:true});
 </script></body></html>
