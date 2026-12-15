@@ -161,13 +161,32 @@ const fd=d=>d.split('-').reverse().join('/');
 
 const K='gestor-v2',DEF={name:'',cats:{out:['Aluguel','Financiamento do carro','Terceiros','Empréstimo','Cartão de crédito','Mercado','Saúde','Lazer','Outros'],in:['Salário','Renda extra']},bud:{},tx:[],goals:[],del:{tx:[],goals:[]}};
 let S=JSON.parse(JSON.stringify(DEF));
-try{
-  const raw=JSON.parse(localStorage.getItem(K))||{};
-  Object.assign(S,raw);
-  S.del=Object.assign({tx:[],goals:[]},raw.del||{});
-  S.tx.forEach(t=>{if(!t.upd)t.upd=1});
-  S.goals.forEach(g=>{if(!g.upd)g.upd=1});
-}catch(e){}
+
+function recoverLocal(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(K))||{};
+    Object.assign(S,raw);
+    // Se gestor-v2 estiver vazio, procura chaves anteriores no mesmo navegador
+    if(!S.tx.length){
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(!key||key===K)continue;
+        try{
+          const cand=JSON.parse(localStorage.getItem(key));
+          if(cand&&Array.isArray(cand.tx)&&cand.tx.length){
+            Object.assign(S,cand);
+            localStorage.setItem(K,JSON.stringify(S));
+            break;
+          }
+        }catch(e){}
+      }
+    }
+    S.del=Object.assign({tx:[],goals:[]},S.del||{});
+    S.tx.forEach(t=>{if(!t.upd)t.upd=1});
+    S.goals.forEach(g=>{if(!g.upd)g.upd=1});
+  }catch(e){}
+}
+recoverLocal();
 
 let st,syncState='idle',syncing=false,syncDirty=false,lastPullAt=0,undoFn=null;
 function setSyncUI(state,label){
@@ -180,20 +199,22 @@ function setSyncUI(state,label){
   el.className='sync-badge'+(state==='busy'||state==='pending'?' busy':state==='err'?' err':'');
   el.innerHTML=`<i></i><span>${esc(label||(state==='busy'?'Sincronizando...':state==='pending'?'Pendente...':state==='err'?'Falha ao sincronizar':'Nuvem ok'))}</span>`;
 }
-const save=(skipPush=false)=>{
+const save=(skipPush=false,allowEmpty=false)=>{
   try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
   const c=S.sync;
   if(!skipPush&&c&&c.auto&&c.url){
+    // Nunca envia lista vazia automaticamente antes de baixar da nuvem
+    if(!S.tx.length&&!allowEmpty)return;
     syncDirty=true;
     setSyncUI('pending','Pendente...');
     clearTimeout(st);
-    st=setTimeout(()=>push(0),1800);
+    st=setTimeout(()=>push(0,allowEmpty),1800);
   }
 };
 
 function flushBeacon(){
   const c=S.sync||{};
-  if(!c.auto||!c.url||(!syncDirty&&!st))return;
+  if(!c.auto||!c.url||(!syncDirty&&!st)||!S.tx.length)return;
   clearTimeout(st);st=null;
   const payload=JSON.stringify({data:JSON.parse(dump())});
   try{
@@ -295,7 +316,8 @@ function vHome(){
   const seg=`<div class="sg">${[['ov','Visão geral'],['in','Receitas'],['out','Despesas'],['par','Parcelas']].map(([k,n])=>`<button type="button" class="${ht===k?'on':''}" onclick="ht='${k}';render()">${n}</button>`).join('')}</div>`;
   let body='';
   if(!S.tx.length){
-    body=`<div class="cd"><h2>Bem-vindo ao seu gestor</h2><p class="mu" style="margin-bottom:10px">Comece registrando um lançamento ou carregue dados de exemplo.</p><button type="button" class="bt" onclick="sample()">Carregar exemplo</button></div>`;
+    const hasUrl=!!(S.sync&&S.sync.url);
+    body=`<div class="cd"><h2>${hasUrl?'Conectado à planilha':'Bem-vindo ao seu gestor'}</h2><p class="mu" style="margin-bottom:10px">${hasUrl?'Toque abaixo para baixar seus lançamentos salvos na nuvem.':'Conecte a URL do Apps Script na aba Perfil para baixar seus dados, ou registre um lançamento.'}</p><div class="bar">${hasUrl?'<button type="button" class="bt" onclick="pull({manual:true})">Baixar da planilha agora</button>':'<button type="button" class="bt" onclick="go(\'more\')">Conectar planilha</button>'}<button type="button" class="bt s" onclick="sample()">Carregar exemplo</button></div></div>`;
   }else if(ht==='ov'){
     const ins=!s.L.length?['Nenhum lançamento neste mês','Toque em Lançar para registrar receitas ou despesas.']:d>=0?[`Você vai guardar ${R(d)} neste mês`,`Isso representa ${pc}% da renda lançada.`]:[`Despesas superam receitas em ${R(-d)}`,'Veja as categorias de maior peso na aba Análise.'];
     const rc=[...s.L].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
@@ -387,7 +409,7 @@ function del(id){
   const idx=S.tx.findIndex(x=>x.id===id);if(idx<0)return;
   const removed=S.tx[idx];S.tx.splice(idx,1);
   S.del=S.del||{tx:[],goals:[]};S.del.tx.push({id,at:Date.now()});
-  save();render();
+  save(false,S.tx.length===0);render();
   toast('Lançamento excluído.',()=>{
     S.del.tx=(S.del.tx||[]).filter(x=>x.id!==id);
     removed.upd=Date.now();S.tx.splice(Math.min(idx,S.tx.length),0,removed);
@@ -472,18 +494,22 @@ function setSync(k,v,silent=false){
   S.sync=S.sync||{};S.sync[k]=v;
   if(silent){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}return}
   save();setSyncUI(syncState);
-  if(k==='url'&&v&&S.sync.auto)pull({silent:true});
+  if(k==='url'&&v)pull({silent:true});
 }
 
-async function push(m=0){
+async function push(m=0,allowEmpty=false){
   readSyncInputs();
   const c=S.sync||{};
   if(!c.url){if(m===1)toast('Cole o endereço do Apps Script.');return}
+  if(!S.tx.length&&!allowEmpty){
+    if(m===1)toast('Navegador vazio. Use "Baixar da planilha" primeiro.');
+    return;
+  }
   if(syncing){syncDirty=true;return}
   clearTimeout(st);st=null;syncing=true;syncDirty=false;
   setSyncUI('busy','Sincronizando...');
   try{
-    const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({data:JSON.parse(dump())})});
+    const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({allowEmpty:!!allowEmpty,data:JSON.parse(dump())})});
     const j=await r.json();
     if(j.ok){
       S.del={tx:[],goals:[]};
@@ -492,14 +518,14 @@ async function push(m=0){
       if(m===1)toast('Enviado para a planilha.');
     }else{
       setSyncUI('err','Erro ao sincronizar');
-      if(m===1)toast('Erro na nuvem: '+(j.error||'falha desconhecida'));
+      toast(j.error||'Falha ao sincronizar.');
     }
   }catch(e){
     setSyncUI('err','Sem conexão');
     if(m===1)toast('Falha ao sincronizar com a planilha.');
   }finally{
     syncing=false;
-    if(syncDirty){setSyncUI('pending','Pendente...');st=setTimeout(()=>push(0),1200)}
+    if(syncDirty){setSyncUI('pending','Pendente...');st=setTimeout(()=>push(0,allowEmpty),1200)}
   }
 }
 
@@ -566,14 +592,14 @@ async function pull(opts={}){
     const changed=dump()!==beforeDump;
     localStorage.setItem(K,JSON.stringify(S));
     if(changed&&!isTypingField())render();
-    if((txM.localAhead||glM.localAhead)&&c.auto){
+    if((txM.localAhead||glM.localAhead)&&c.auto&&S.tx.length){
       syncing=false;
       if(manual)toast('Dados mesclados. Enviando alterações locais...');
       push(0);
       return;
     }
     setSyncUI('ok','Nuvem ok');
-    if(manual)toast('Dados baixados e sincronizados.');
+    if(manual)toast(`Dados carregados (${S.tx.length} lançamentos).`);
   }catch(e){
     setSyncUI('err','Sem conexão');
     if(manual)toast('Não foi possível conectar à planilha.');
@@ -597,7 +623,7 @@ setInterval(()=>{
 
 function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='gestor-backup.json';a.click()}catch(e){}toast('Backup gerado.')}
 function rest(){try{const s=JSON.parse($('#bk').value);if(!Array.isArray(s.tx))throw 0;const ts=Date.now();s.tx.forEach(t=>{if(!t.upd)t.upd=ts});(s.goals||[]).forEach(g=>{if(!g.upd)g.upd=ts});S=Object.assign(JSON.parse(JSON.stringify(DEF)),s,{del:{tx:[],goals:[]},sync:S.sync});save();render();toast('Backup restaurado.')}catch(e){toast('Texto de backup inválido.')}}
-function wipe(b){if(!resetArm){resetArm=true;b.textContent='Toque de novo para apagar';return}S=JSON.parse(JSON.stringify(DEF));save();resetArm=false;render();toast('Dados apagados.')}
+function wipe(b){if(!resetArm){resetArm=true;b.textContent='Toque de novo para apagar';return}const prevSync=S.sync;S=JSON.parse(JSON.stringify(DEF));S.sync=prevSync;save(false,true);resetArm=false;render();toast('Dados apagados.')}
 function sample(){const cs=[['Aluguel',1800],['Financiamento do carro',950],['Cartão de crédito',1150],['Mercado',880],['Terceiros',300],['Empréstimo',450],['Saúde',210],['Lazer',260]],ts=Date.now();
  for(let k=-3;k<=0;k++){const m=addM(cur,k),p=k<0;S.tx.push({id:uid(),gid:uid(),upd:ts,ex:1,type:'in',desc:'Salário',cat:'Salário',date:m+'-05',val:6500,paid:true});
   if(k%2===0)S.tx.push({id:uid(),gid:uid(),upd:ts,ex:1,type:'in',desc:'Trabalho extra',cat:'Renda extra',date:m+'-18',val:700,paid:p});
