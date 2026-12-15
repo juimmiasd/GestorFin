@@ -8,8 +8,8 @@
 <style>
 *{box-sizing:border-box}
 :root{--ink:#16192c;--mu:#7d839e;--pri:#3936d6;--pri2:#5e4cf5;--lav:#ecebff;--teal:#18b89b;--tl:#e2f7f2;--ln:#eaedf6;--red:#e0495c}
-body{margin:0;background:#e8ebf5;color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#app{max-width:440px;margin:0 auto;min-height:100vh;background:#f7f8fc;padding-bottom:104px;box-shadow:0 0 40px rgba(22,25,44,.09)}
+body{margin:0;background:#f7f8fc;color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app{max-width:440px;margin:0 auto;min-height:100vh;background:#f7f8fc;padding-bottom:104px}
 h1,h2,h3,p{margin:0}
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 10px}
@@ -37,7 +37,7 @@ h1,h2,h3,p{margin:0}
 .link-btn{background:none;border:0;color:var(--pri);font:600 12.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:0}
 .mu{color:var(--mu);font-size:12.5px}
 
-/* Cartão principal de saldo estilo Nova + estado de alerta vermelho */
+/* Cartão principal de saldo + estado de alerta vermelho */
 .bal-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#3330c9 0%,#5443f2 55%,#765cf8 100%);color:#fff;border-radius:22px;padding:18px;box-shadow:0 12px 26px rgba(57,54,214,.24);transition:background .25s ease,box-shadow .25s ease}
 .bal-card.neg{background:linear-gradient(135deg,#b51a38 0%,#850d25 60%,#570616 100%);box-shadow:0 12px 26px rgba(181,26,56,.28)}
 .bal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.82)}
@@ -121,6 +121,24 @@ textarea{font:12px/1.4 monospace;min-height:80px}
 
 #toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px)}#toast.on{opacity:1;pointer-events:auto}
 #toast button{background:var(--pri2);color:#fff;border:0;border-radius:8px;padding:4px 10px;font:600 12.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}
+
+/* Modo site / paisagem no computador */
+@media (min-width:768px){
+  #app{max-width:1180px;padding:0 24px 108px}
+  .top{padding:24px 0 14px}
+  .top h1{font-size:21px}
+  .bd{padding:8px 0 16px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+  .bd>*{grid-column:1 / -1}
+  .bd>.bal-card{grid-column:span 7}
+  .bd>.io-grid{grid-column:span 5;grid-template-columns:1fr;height:100%}
+  .bd>.qgrid{grid-column:1 / -1;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .bd>.sg{grid-column:1 / -1}
+  .bd>.cd.half{grid-column:span 6}
+  .bd>.cd.third{grid-column:span 4}
+  .bd>.cd.two-thirds{grid-column:span 8}
+  #nav{flex-direction:row;width:min(560px,calc(100% - 48px));bottom:20px;padding:6px;gap:6px}
+  #nav button{flex-direction:row;gap:7px;height:44px;font-size:12.5px;padding:0 12px}
+}
 @media(prefers-reduced-motion:reduce){#toast,.sync-badge.busy i,.bal-card,.bar-pill{transition:none;animation:none}}
 </style></head>
 <body><div id="app"></div><nav id="nav" aria-label="Navegação principal"></nav><div id="toast" role="status" aria-live="polite"></div>
@@ -259,7 +277,7 @@ function groups(){
   const m={};S.tx.filter(t=>t.gid).forEach(t=>(m[t.gid]=m[t.gid]||[]).push(t));
   return Object.values(m).filter(a=>a.length>1&&a[0].type==='out').map(a=>{a.sort((x,y)=>x.date.localeCompare(y.date));return{name:a[0].desc.replace(/ \(\d+\/\d+\)$/,''),cat:a[0].cat,n:a.length,pd:a.filter(t=>t.paid).length,rest:sum(a.filter(t=>!t.paid),t=>t.val),last:a[a.length-1].date}})
 }
-const debtCard=g=>`<div class="cd"><div class="rw0"><span class="ib">${ico(g.cat)}</span><div class="tx"><b>${esc(g.name)}</b><small>${g.pd} de ${g.n} parcelas pagas</small></div></div><div class="amt">${g.rest?R(g.rest):'Quitado'}</div><div class="pr"><i style="width:${g.pd/g.n*100}%"></i></div><small class="mu">Última parcela em ${fd(g.last).slice(3)}</small></div>`;
+const debtCard=g=>`<div class="cd half"><div class="rw0"><span class="ib">${ico(g.cat)}</span><div class="tx"><b>${esc(g.name)}</b><small>${g.pd} de ${g.n} parcelas pagas</small></div></div><div class="amt">${g.rest?R(g.rest):'Quitado'}</div><div class="pr"><i style="width:${g.pd/g.n*100}%"></i></div><small class="mu">Última parcela em ${fd(g.last).slice(3)}</small></div>`;
 
 function sparkSvg(neg){
   const ms=[-5,-4,-3,-2,-1,0].map(n=>addM(cur,n));
@@ -282,15 +300,15 @@ function vHome(){
     body=`<div class="cd"><h2>Bem-vindo ao seu gestor</h2><p class="mu" style="margin-bottom:10px">Comece registrando um lançamento ou carregue dados de exemplo.</p><button type="button" class="bt" onclick="sample()">Carregar exemplo</button></div>`;
   }else if(ht==='ov'){
     const ins=!s.L.length?['Nenhum lançamento neste mês','Toque em Lançar para registrar receitas ou despesas.']:d>=0?[`Você vai guardar ${R(d)} neste mês`,`Isso representa ${pc}% da renda lançada.`]:[`Despesas superam receitas em ${R(-d)}`,'Veja as categorias de maior peso na aba Análise.'];
-    const rc=[...s.L].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-    body=`<div class="cd"><div class="ik">${SV('spark')} Resumo inteligente</div><h3>${ins[0]}</h3><p class="mu">${ins[1]}</p><button type="button" class="link-btn" style="margin-top:6px" onclick="go('flow')">Abrir análise detalhada ›</button></div><div class="cd"><div class="cd-hd"><h2>Atividade recente</h2><button type="button" class="link-btn" onclick="go('led')">Ver tudo</button></div>${rc.length?rc.map(trow).join(''):empty('Sem atividade neste mês.')}</div>`;
+    const rc=[...s.L].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+    body=`<div class="cd half"><div class="ik">${SV('spark')} Resumo inteligente</div><h3>${ins[0]}</h3><p class="mu">${ins[1]}</p><button type="button" class="link-btn" style="margin-top:6px" onclick="go('flow')">Abrir análise detalhada ›</button></div><div class="cd half"><div class="cd-hd"><h2>Atividade recente</h2><button type="button" class="link-btn" onclick="go('led')">Ver tudo</button></div>${rc.length?rc.map(trow).join(''):empty('Sem atividade neste mês.')}</div>`;
   }else if(ht==='par'){
     const g=groups();body=g.length?g.map(debtCard).join(''):`<div class="cd">${empty('Nenhuma compra parcelada encontrada.')}</div>`;
   }else{
     const L=s.L.filter(t=>t.type===ht).sort((a,b)=>a.date.localeCompare(b.date));
     body=`<div class="cd">${L.length?L.map(trow).join(''):empty('Nenhum lançamento neste filtro.')}</div>`;
   }
-  return topBar(neg?'Saldo negativo requer atenção':mLabel(cur),true)+`<div class="bd">${balCard}${quick}${io}${seg}${body}</div>`;
+  return topBar(neg?'Saldo negativo requer atenção':mLabel(cur),true)+`<div class="bd">${balCard}${io}${quick}${seg}${body}</div>`;
 }
 
 function vWallet(){
@@ -406,7 +424,7 @@ function vFlow(){
   const s=stats(),free=s.i-s.o,neg=free<0;
   const al=s.over.length?`<div class="cd al"><div class="ik">${SV('alert')} Alerta de orçamento</div><h3>${esc(s.over[0][0])} passou ${R(s.over[0][1])} do limite</h3><button type="button" class="link-btn" style="color:var(--red);margin-top:4px" onclick="document.getElementById('bud').scrollIntoView()">Ajustar limites ›</button></div>`:'';
   const bud=S.cats.out.map((c,i)=>{const v=s.cs[c]||0,l=S.bud[c]||0,ov=l&&v>l;return `<div class="rw" style="display:block"><div class="rw0"><span class="ib">${ico(c)}</span><div class="tx"><b>${esc(c)}</b><small class="${ov?'r':''}">${ov?'Acima em '+R(v-l):l?'Dentro do limite':'Sem limite definido'}</small></div><div class="lim"><b>${R(v)}</b><br><input inputmode="decimal" placeholder="Limite" value="${l||''}" onchange="setBud(${i},this.value)" aria-label="Limite de ${esc(c)}"></div></div>${l?`<div class="pr ${ov?'r':''}"><i style="width:${Math.min(100,v/l*100)}%"></i></div>`:''}</div>`}).join('');
-  return topBar('Análise · '+mLabel(cur),true)+`<div class="bd"><div class="bal-card${neg?' neg':''}"><div class="bal-top"><span>${neg?'Déficit no mês':'Saldo livre no mês'}</span><span>Saúde ${s.i?s.score+'/100':'—'}</span></div><b class="bal-num">${R(free)}</b><span class="pill ${neg?'neg':'ok'}">${neg?'▼ Despesas acima das entradas':'▲ Fluxo positivo'}</span></div>${al}<div class="cd"><div class="cd-hd"><h2>Gastos no período</h2><div class="sg" style="padding:2px"><button type="button" class="${aPeriod==='month'?'on':''}" style="padding:4px 10px" onclick="aPeriod='month';render()">6m</button><button type="button" class="${aPeriod==='year'?'on':''}" style="padding:4px 10px" onclick="aPeriod='year';render()">12m</button></div></div>${barsHtml()}</div><div class="cd"><h2>Distribuição por categoria</h2>${ringHtml(s)}</div><div class="cd" id="bud"><h2>Orçamento por categoria</h2>${bud}</div><div class="cd"><h2>Simulador: será que dá?</h2><p class="mu" style="margin-bottom:10px">Veja o impacto de uma compra parcelada nos próximos meses.</p><div class="fg" oninput="sim()"><label class="w">Nome da compra<input id="s-name" placeholder="Ex.: Geladeira"></label><label>Valor (R$)<input id="s-val" inputmode="decimal" placeholder="0,00"></label><label>Parcelas<input id="s-n" type="number" min="1" max="120" value="10"></label><label>Ajuste<select id="s-mode"><option value="juros">Juros ao mês</option><option value="acr">Acréscimo total</option><option value="desc">Desconto</option></select></label><label>Percentual (%)<input id="s-pct" inputmode="decimal" value="0"></label><label>Primeira parcela<input type="month" id="s-start" value="${addM(cur,1)}"></label><label>Folga mínima (R$)<input id="s-slack" inputmode="decimal" value="0"></label><label class="w">Categoria<select id="s-cat">${S.cats.out.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label></div><div id="simout"></div></div></div>`;
+  return topBar('Análise · '+mLabel(cur),true)+`<div class="bd"><div class="bal-card${neg?' neg':''}"><div class="bal-top"><span>${neg?'Déficit no mês':'Saldo livre no mês'}</span><span>Saúde ${s.i?s.score+'/100':'—'}</span></div><b class="bal-num">${R(free)}</b><span class="pill ${neg?'neg':'ok'}">${neg?'▼ Despesas acima das entradas':'▲ Fluxo positivo'}</span></div>${al}<div class="cd half"><div class="cd-hd"><h2>Gastos no período</h2><div class="sg" style="padding:2px"><button type="button" class="${aPeriod==='month'?'on':''}" style="padding:4px 10px" onclick="aPeriod='month';render()">6m</button><button type="button" class="${aPeriod==='year'?'on':''}" style="padding:4px 10px" onclick="aPeriod='year';render()">12m</button></div></div>${barsHtml()}</div><div class="cd half"><h2>Distribuição por categoria</h2>${ringHtml(s)}</div><div class="cd half" id="bud"><h2>Orçamento por categoria</h2>${bud}</div><div class="cd half"><h2>Simulador: será que dá?</h2><p class="mu" style="margin-bottom:10px">Veja o impacto de uma compra parcelada nos próximos meses.</p><div class="fg" oninput="sim()"><label class="w">Nome da compra<input id="s-name" placeholder="Ex.: Geladeira"></label><label>Valor (R$)<input id="s-val" inputmode="decimal" placeholder="0,00"></label><label>Parcelas<input id="s-n" type="number" min="1" max="120" value="10"></label><label>Ajuste<select id="s-mode"><option value="juros">Juros ao mês</option><option value="acr">Acréscimo total</option><option value="desc">Desconto</option></select></label><label>Percentual (%)<input id="s-pct" inputmode="decimal" value="0"></label><label>Primeira parcela<input type="month" id="s-start" value="${addM(cur,1)}"></label><label>Folga mínima (R$)<input id="s-slack" inputmode="decimal" value="0"></label><label class="w">Categoria<select id="s-cat">${S.cats.out.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label></div><div id="simout"></div></div></div>`;
 }
 
 function calc(){const P=num($('#s-val').value),n=Math.max(1,parseInt($('#s-n').value)||1),p=num($('#s-pct').value),m=$('#s-mode').value;let par,total;
@@ -427,13 +445,10 @@ function vMore(){
   const ex=S.tx.some(t=>t.ex)||S.goals.some(g=>g.ex);
   const chips=ty=>S.cats[ty].map((c,i)=>`<span>${esc(c)}<button type="button" onclick="rmCat('${ty}',${i})" aria-label="Remover ${esc(c)}">×</button></span>`).join('');
 
-  return topBar('Perfil, metas e ajustes',false)+`<div class="bd"><div class="cd"><div class="cd-hd"><h2>Metas e cofres</h2><b>${R(allSaved)}</b></div>${goalsHtml||empty('Nenhuma meta cadastrada ainda.')}<div class="fg" style="margin-top:10px"><label class="w">Nova meta<input id="g-name" placeholder="Ex.: Reserva de emergência"></label><label>Objetivo (R$)<input id="g-val" inputmode="decimal" placeholder="0,00"></label><label>Prazo<input type="date" id="g-date"></label></div><button type="button" class="bt s" onclick="addGoal()">Criar meta</button></div>
-<div class="cd"><h2>Seu nome</h2><input value="${esc(S.name)}" placeholder="Como quer ser chamado" onchange="S.name=this.value;save();render()" aria-label="Seu nome"></div>
-<div class="cd"><h2>Categorias de despesa</h2><div class="chips">${chips('out')}</div><div class="bar"><input id="c-out" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('out')">Adicionar</button></div></div>
-<div class="cd"><h2>Categorias de receita</h2><div class="chips">${chips('in')}</div><div class="bar"><input id="c-in" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('in')">Adicionar</button></div></div>
-<div class="cd"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Conecte a URL /exec para sincronizar entre celular e computador.</p><div class="fg"><label class="w">URL do Apps Script (/exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Sincronizar automaticamente</label><div class="bar"><button type="button" class="bt s" onclick="push(1)">Enviar agora</button><button type="button" class="bt s" onclick="pull()">Baixar da planilha</button></div></div>
-<div class="cd"><h2>Importar Excel / CSV</h2><input type="file" accept=".xlsx,.xls,.csv" onchange="impX(this)"></div>
-<div class="cd"><h2>Backup e dados</h2><textarea id="bk" aria-label="Backup em texto"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="bt s" onclick="$('#bk').value=dump();dl()">Gerar backup</button><button type="button" class="bt s" onclick="rest()">Restaurar</button>${ex?'<button type="button" class="bt s" onclick="rmEx()">Remover exemplos</button>':'<button type="button" class="bt s" onclick="sample()">Carregar exemplo</button>'}<button type="button" class="bt s" onclick="wipe(this)">Apagar tudo</button></div></div></div>`;
+  return topBar('Perfil, metas e ajustes',false)+`<div class="bd"><div class="cd half"><div class="cd-hd"><h2>Metas e cofres</h2><b>${R(allSaved)}</b></div>${goalsHtml||empty('Nenhuma meta cadastrada ainda.')}<div class="fg" style="margin-top:10px"><label class="w">Nova meta<input id="g-name" placeholder="Ex.: Reserva de emergência"></label><label>Objetivo (R$)<input id="g-val" inputmode="decimal" placeholder="0,00"></label><label>Prazo<input type="date" id="g-date"></label></div><button type="button" class="bt s" onclick="addGoal()">Criar meta</button></div>
+<div class="cd half"><h2>Seu nome</h2><input value="${esc(S.name)}" placeholder="Como quer ser chamado" onchange="S.name=this.value;save();render()" aria-label="Seu nome"><div style="margin-top:14px"><h2>Categorias de despesa</h2><div class="chips">${chips('out')}</div><div class="bar"><input id="c-out" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('out')">Adicionar</button></div></div><div style="margin-top:14px"><h2>Categorias de receita</h2><div class="chips">${chips('in')}</div><div class="bar"><input id="c-in" placeholder="Nova categoria" style="flex:1"><button type="button" class="bt s" onclick="addCat('in')">Adicionar</button></div></div></div>
+<div class="cd half"><h2>Google Planilhas (Apps Script)</h2><p class="mu" style="margin-bottom:8px">Conecte a URL /exec para sincronizar entre celular e computador.</p><div class="fg"><label class="w">URL do Apps Script (/exec)<input id="sync-url" value="${esc((S.sync||{}).url)}" placeholder="https://script.google.com/macros/s/.../exec" oninput="setSync('url',this.value.trim(),true)" onchange="setSync('url',this.value.trim())"></label></div><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${(S.sync||{}).auto?'checked':''} onchange="setSync('auto',this.checked)">Sincronizar automaticamente</label><div class="bar"><button type="button" class="bt s" onclick="push(1)">Enviar agora</button><button type="button" class="bt s" onclick="pull()">Baixar da planilha</button></div></div>
+<div class="cd half"><h2>Importar Excel / CSV</h2><input type="file" accept=".xlsx,.xls,.csv" onchange="impX(this)" style="margin-bottom:14px"><h2>Backup e dados</h2><textarea id="bk" aria-label="Backup em texto"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="bt s" onclick="$('#bk').value=dump();dl()">Gerar backup</button><button type="button" class="bt s" onclick="rest()">Restaurar</button>${ex?'<button type="button" class="bt s" onclick="rmEx()">Remover exemplos</button>':'<button type="button" class="bt s" onclick="sample()">Carregar exemplo</button>'}<button type="button" class="bt s" onclick="wipe(this)">Apagar tudo</button></div></div></div>`;
 }
 
 function addGoal(){const n=$('#g-name').value.trim(),v=num($('#g-val').value);if(!n||!v)return toast('Informe nome e valor da meta.');S.goals.push({id:uid(),upd:Date.now(),name:n,target:v,date:$('#g-date').value,dep:[]});save();render();toast('Meta criada.')}
