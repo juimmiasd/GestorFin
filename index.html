@@ -9,46 +9,45 @@
 *{box-sizing:border-box}
 :root{
   --ink:#181a1f;--mu:#737986;--pri:#181a1f;--pri2:#2b2f38;--lav:#eef1ea;
-  --teal:#22a06b;--tl:#d7f5e6;--ln:#e7ebe2;--red:#d9485f;
+  --teal:#22a06b;--tl:#d7f5e6;--ln:#e7ebe2;--red:#d9485f;--neg-txt:#c98a00;
   --bg:#f9faf6;--surf:#ffffff;--surf2:#f3f5ef;--pill-bg:rgba(24,26,31,.08);
   --pill-fg:#181a1f;--pill-ok-bg:rgba(255,255,255,.72);--pill-ok-fg:#181a1f;
-  --pill-neg-bg:rgba(255,255,255,.18);--pill-neg-fg:#ffe2e7;
+  --pill-neg-bg:rgba(255,232,102,.18);--pill-neg-fg:#ffe866;
   --al-bg:#ffecef;--al-ln:#f9cfd6;--al-fg:#a6263b;--ring-track:#e8ece3;
   --bar-muted:#dfe4d8;--nav-shadow:0 10px 28px rgba(24,26,31,.09);
   --card-shadow:0 2px 10px rgba(24,26,31,.03);--bal-shadow:0 10px 24px rgba(24,26,31,.06);
-  --bal-neg-shadow:0 12px 26px rgba(181,26,56,.22);--warn-bg:#fdf2b8;--warn-fg:#785b09;
+  --bal-neg-shadow:0 12px 26px rgba(24,26,31,.24);--warn-bg:#fdf2b8;--warn-fg:#785b09;
   --bal-ink:#181a1f;--bal-sub:rgba(24,26,31,.68);--bal-spark:rgba(24,26,31,.72);--bal-line:#181a1f;
   --bal-grad:linear-gradient(135deg,#fff3a8 0%,#fae478 58%,#e7eb94 100%);
   --bal-teal-grad:linear-gradient(135deg,#daf7ba 0%,#bceea0 60%,#a6e4a8 100%);
   --bal-sky-grad:linear-gradient(135deg,#ccf3f7 0%,#b2e8ef 65%,#bfeec8 100%);
-  --bal-neg-grad:linear-gradient(135deg,#b51a38 0%,#850d25 60%,#570616 100%);
+  --bal-neg-grad:linear-gradient(135deg,#2a2414 0%,#463914 60%,#1f1b10 100%);
   --btn-grad:linear-gradient(135deg,#c9f69e,#b4ea86);--btn-fg:#181a1f;
   --bar-grad:linear-gradient(90deg,#181a1f,#434957);
   --chip-in-bg:#c5f2f6;--chip-in-fg:#181a1f;--chip-out-bg:#d6f5b5;--chip-out-fg:#181a1f;--chip-y-bg:#fdf096;--chip-y-fg:#181a1f
 }
 html.dark{
   --ink:#f4f6fb;--mu:#8d95ab;--pri:#c8f748;--pri2:#b6eb34;--lav:rgba(200,247,72,.14);
-  --teal:#c8f748;--tl:rgba(200,247,72,.14);--ln:#262d3d;--red:#ff5c77;
+  --teal:#c8f748;--tl:rgba(200,247,72,.14);--ln:#262d3d;--red:#ff5c77;--neg-txt:#ffe866;
   --bg:#0f1219;--surf:#171c26;--surf2:#1e2433;--pill-bg:rgba(15,18,25,.14);
   --pill-fg:#0f1219;--pill-ok-bg:rgba(15,18,25,.16);--pill-ok-fg:#0f1219;
-  --pill-neg-bg:rgba(255,255,255,.16);--pill-neg-fg:#ffe3e8;
+  --pill-neg-bg:rgba(255,232,102,.18);--pill-neg-fg:#ffe866;
   --al-bg:rgba(255,92,119,.13);--al-ln:rgba(255,92,119,.34);--al-fg:#ff96a8;
   --ring-track:#252c3d;--bar-muted:#2a3246;
   --nav-shadow:0 14px 34px rgba(0,0,0,.55);
   --card-shadow:0 6px 20px rgba(0,0,0,.28);
   --bal-shadow:0 14px 30px rgba(200,247,72,.16);
-  --bal-neg-shadow:0 14px 30px rgba(255,92,119,.22);
+  --bal-neg-shadow:0 14px 30px rgba(0,0,0,.45);
   --warn-bg:rgba(200,247,72,.14);--warn-fg:#d9ff66;
   --bal-ink:#0f1219;--bal-sub:rgba(15,18,25,.76);--bal-spark:rgba(15,18,25,.72);--bal-line:#0f1219;
   --bal-grad:linear-gradient(135deg,#e2fd8c 0%,#bce96b 55%,#96d99e 100%);
   --bal-teal-grad:linear-gradient(135deg,#e2fd8c 0%,#bce96b 55%,#96d99e 100%);
   --bal-sky-grad:linear-gradient(135deg,#e2fd8c 0%,#bce96b 55%,#96d99e 100%);
-  --bal-neg-grad:linear-gradient(135deg,#9e1936 0%,#6e0e25 60%,#420716 100%);
+  --bal-neg-grad:linear-gradient(135deg,#252214 0%,#3d3514 60%,#18160d 100%);
   --btn-grad:linear-gradient(135deg,#c8f748,#b2e838);--btn-fg:#0f1219;
   --bar-grad:linear-gradient(90deg,#c8f748,#9be89e);
   --chip-in-bg:rgba(200,247,72,.14);--chip-in-fg:#c8f748;--chip-out-bg:rgba(200,247,72,.14);--chip-out-fg:#c8f748;--chip-y-bg:rgba(200,247,72,.14);--chip-y-fg:#c8f748
 }
-html.dark .bal-card.neg{--bal-ink:#ffffff;--bal-sub:rgba(255,255,255,.85);--bal-spark:rgba(255,255,255,.8);--bal-line:#ffd4dc}
 
 body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:background .2s ease,color .2s ease}
 #app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:104px}
@@ -84,14 +83,25 @@ html.dark .link-btn{color:var(--pri);text-decoration:none}
 .bal-card{position:relative;overflow:hidden;background:var(--bal-grad);color:var(--bal-ink);border-radius:22px;padding:18px;box-shadow:var(--bal-shadow);border:1px solid var(--ln);transition:background .25s ease,box-shadow .25s ease}
 .bal-card.teal{background:var(--bal-teal-grad)}
 .bal-card.sky{background:var(--bal-sky-grad)}
-.bal-card.neg{background:var(--bal-neg-grad);box-shadow:var(--bal-neg-shadow);border-color:transparent}
+.bal-card.neg{
+  background:var(--bal-neg-grad);
+  box-shadow:var(--bal-neg-shadow);
+  border-color:rgba(255,232,102,.45);
+  --bal-ink:#ffffff;
+  --bal-sub:#ffe866;
+  --bal-spark:#ffe866;
+  --bal-line:#ffe866;
+  --pill-neg-bg:rgba(255,232,102,.18);
+  --pill-neg-fg:#ffe866;
+}
+.bal-card.neg .bal-num{color:#ffe866}
 .bal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--bal-sub);font-weight:600}
 .bal-num{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:4px 0 8px;display:block;color:var(--bal-ink)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--pill-bg);color:var(--pill-fg)}
 .pill.ok{background:var(--pill-ok-bg);color:var(--pill-ok-fg)}
 .pill.neg{background:var(--pill-neg-bg);color:var(--pill-neg-fg)}
 .spark-box{margin-top:10px;padding-top:8px;border-top:1px solid rgba(24,26,31,.12)}
-.bal-card.neg .spark-box{border-top-color:rgba(255,255,255,.16)}
+.bal-card.neg .spark-box{border-top-color:rgba(255,232,102,.22)}
 
 /* Ações rápidas circulares */
 .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -118,6 +128,7 @@ html.dark .qico{background:var(--lav);color:var(--pri)}
 .i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tx{flex:1;min-width:0}.tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx small{display:flex;gap:8px;color:var(--mu);font-size:12px;flex-wrap:wrap}
 .am{font-weight:700;white-space:nowrap}.am.in{color:var(--teal)}.am.out,.r{color:var(--red)}
+.neg-am{color:var(--neg-txt);font-weight:700}
 .amt{font-size:20px;font-weight:700;margin-top:8px}
 .ck,.xb,.eb{border:1.5px solid var(--ln);background:var(--surf);color:var(--mu);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
 .ck.on{background:var(--chip-out-bg);border-color:var(--chip-out-fg);color:var(--chip-out-fg)}
@@ -376,9 +387,9 @@ function sparkSvg(neg){
   const W=280,H=52,X=i=>8+i*(W-16)/(vals.length-1),Y=v=>H-6-((v-mn)/span)*(H-14);
   const pts=vals.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
   const cs=getComputedStyle(document.documentElement);
-  const lineCol=(neg?cs.getPropertyValue('--bal-line'):cs.getPropertyValue('--bal-line')).trim()||'#181a1f';
-  const dotCol=(neg?'#ffffff':cs.getPropertyValue('--bal-ink').trim())||'#181a1f';
-  const lblCol=(neg?'rgba(255,255,255,.82)':cs.getPropertyValue('--bal-spark').trim())||'rgba(24,26,31,.72)';
+  const lineCol=neg?'#ffe866':(cs.getPropertyValue('--bal-line').trim()||'#181a1f');
+  const dotCol=neg?'#ffffff':(cs.getPropertyValue('--bal-ink').trim()||'#181a1f');
+  const lblCol=neg?'#ffe866':(cs.getPropertyValue('--bal-spark').trim()||'rgba(24,26,31,.72)');
   return `<svg viewBox="0 0 ${W} ${H+12}" width="100%" role="img" aria-label="Evolução do saldo nos últimos 6 meses"><polyline points="${pts}" fill="none" stroke="${lineCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.8" fill="${dotCol}"/><text x="${X(i)}" y="${H+10}" text-anchor="middle" fill="${lblCol}" font-size="8.5" font-weight="600">${mShort(ms[i])}</text>`).join('')}</svg>`;
 }
 
@@ -548,7 +559,7 @@ const ledH=()=>{const L=ledL();return L.length?L.map(trow).join(''):empty('Nenhu
 
 function vLed(){
   const s=stats(),n=s.i-s.o,neg=n<0;
-  return topBar('Lançamentos · '+mLabel(cur),true)+`<div class="bd"><div class="io-grid"><div class="io-box"><span class="ib" style="background:${neg?'var(--al-bg)':'var(--chip-in-bg)'};color:${neg?'var(--red)':'var(--chip-in-fg)'}">${SV(neg?'alert':'wallet')}</span><div><small>Saldo líquido</small><b class="${neg?'r':''}">${R(n)}</b></div></div><div class="io-box" style="justify-content:center"><button type="button" class="bt" style="width:100%" onclick="if(showF){editId=null;showF=false}else{editId=null;showF=true}render()">${showF?'Fechar':'+ Novo'}</button></div></div>${showF?form():''}<input type="search" placeholder="Buscar lançamento ou categoria" value="${esc(q)}" oninput="q=this.value;$('#ll').innerHTML=ledH()" aria-label="Buscar"><div class="sg">${[['all','Todos'],['in','Entradas'],['out','Saídas'],['open','Em aberto']].map(([k,n])=>`<button type="button" class="${lf===k?'on':''}" onclick="lf='${k}';render()">${n}</button>`).join('')}</div><div class="cd"><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:8px"><input type="checkbox" style="width:auto;min-height:0" ${allM?'checked':''} onchange="allM=this.checked;render()">Todos os meses</label><div id="ll">${ledH()}</div></div></div>`;
+  return topBar('Lançamentos · '+mLabel(cur),true)+`<div class="bd"><div class="io-grid"><div class="io-box"><span class="ib" style="background:${neg?'var(--chip-y-bg)':'var(--chip-in-bg)'};color:${neg?'var(--chip-y-fg)':'var(--chip-in-fg)'}">${SV(neg?'alert':'wallet')}</span><div><small>Saldo líquido</small><b class="${neg?'neg-am':''}">${R(n)}</b></div></div><div class="io-box" style="justify-content:center"><button type="button" class="bt" style="width:100%" onclick="if(showF){editId=null;showF=false}else{editId=null;showF=true}render()">${showF?'Fechar':'+ Novo'}</button></div></div>${showF?form():''}<input type="search" placeholder="Buscar lançamento ou categoria" value="${esc(q)}" oninput="q=this.value;$('#ll').innerHTML=ledH()" aria-label="Buscar"><div class="sg">${[['all','Todos'],['in','Entradas'],['out','Saídas'],['open','Em aberto']].map(([k,n])=>`<button type="button" class="${lf===k?'on':''}" onclick="lf='${k}';render()">${n}</button>`).join('')}</div><div class="cd"><label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:8px"><input type="checkbox" style="width:auto;min-height:0" ${allM?'checked':''} onchange="allM=this.checked;render()">Todos os meses</label><div id="ll">${ledH()}</div></div></div>`;
 }
 
 const PAL=isDark()?['#c8f748','#5c7cfa','#18b89b','#ff6b8b','#a78bfa','#f59e0b']:['#181a1f','#89e4ef','#b8eb8e','#f7e479','#a78bfa','#f4978e'];
