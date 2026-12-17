@@ -28,7 +28,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 "Plus Jak
 #app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:100px}
 h1,h2,h3,p{margin:0}
 
-/* Cabeçalho claro estilo "Principal" e barra roxa estilo "Transações" */
 .top-head{background:var(--surf);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px;border-bottom:1px solid var(--ln)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .user-l{display:flex;align-items:center;gap:10px;min-width:0}
@@ -49,7 +48,6 @@ h1,h2,h3,p{margin:0}
 .bal-hero b{font-size:28px;font-weight:700;letter-spacing:-.5px;color:var(--ink)}
 .eye-btn{border:0;background:none;color:var(--mu);cursor:pointer;padding:4px;display:grid;place-items:center}
 
-/* Banner de saldo negativo sempre em destaque branco/amarelo */
 .neg-banner{margin-top:14px;background:var(--bal-neg-grad);color:#ffffff;border-radius:18px;padding:14px 16px;text-align:center;border:1.5px solid rgba(255,232,102,.45)}
 .neg-banner small{display:block;font-size:11.5px;color:#ffe866;font-weight:600}
 .neg-banner b{display:block;font-size:27px;font-weight:700;color:#ffe866;margin:3px 0 6px}
@@ -57,7 +55,6 @@ h1,h2,h3,p{margin:0}
 .pill.ok{background:var(--pill-ok-bg);color:var(--pill-ok-fg)}
 .pill.neg{background:var(--pill-neg-bg);color:var(--pill-neg-fg)}
 
-/* Receitas e Despesas circulares estilo imagem */
 .io-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .io-item{display:flex;align-items:center;gap:10px;background:var(--surf2);border-radius:14px;padding:10px 12px}
 .io-ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;color:#ffffff}
@@ -66,7 +63,6 @@ h1,h2,h3,p{margin:0}
 .io-item b{display:block;font-size:13.5px;font-weight:700}
 .io-item b.in{color:var(--teal)}.io-item b.out{color:var(--red)}
 
-/* Cabeçalho roxo da tela Transações */
 .purp-top{background:var(--pri);color:#ffffff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px}
 .purp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .purp-bar h1{font-size:18px;font-weight:700;color:#ffffff}
@@ -95,22 +91,26 @@ h1,h2,h3,p{margin:0}
 .grp-lbl{font-size:13px;font-weight:700;color:var(--ink);margin:10px 0 4px}
 .grp-lbl:first-child{margin-top:0}
 
-.rw,.rw0{display:flex;align-items:center;gap:10px}
+.rw,.rw0{display:flex;align-items:center;gap:8px}
 .rw{padding:10px 0;border-top:1px solid var(--ln)}
 .rw:first-child{border:0;padding-top:2px}
-.ib{width:38px;height:38px;border-radius:50%;background:var(--lav);color:var(--pri);display:grid;place-items:center;flex:none}
+.ib{width:36px;height:36px;border-radius:50%;background:var(--lav);color:var(--pri);display:grid;place-items:center;flex:none}
 .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tx{flex:1;min-width:0}
 .tx b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx small{display:block;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.am{font-weight:700;font-size:13.5px;white-space:nowrap;text-align:right}
+.am{font-weight:700;font-size:13px;white-space:nowrap;text-align:right}
 .am.in{color:var(--teal)}.am.out,.r{color:var(--red)}
 .amt{font-size:20px;font-weight:700;margin-top:8px}
 
+.row-acts{display:flex;align-items:center;gap:3px;flex-shrink:0}
 .ck,.xb,.eb{border:1.5px solid var(--ln);background:var(--surf);color:var(--mu);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
 .ck.on{background:var(--teal);border-color:var(--teal);color:#ffffff}
-.ck .i,.xb .i,.eb .i{width:13px;height:13px}.xb,.eb{border:0;background:none}
-.eb:hover,.xb:hover{background:var(--surf2);color:var(--ink)}
+.ck .i,.xb .i,.eb .i{width:13px;height:13px}
+.xb,.eb{border:0;background:none}
+.xb{color:var(--red)}
+.eb:hover{background:var(--surf2);color:var(--ink)}
+.xb:hover{background:var(--al-bg);color:var(--red)}
 
 .pr{height:7px;background:var(--ring-track);border-radius:99px;overflow:hidden;margin:8px 0 4px}.pr i{display:block;height:100%;background:var(--bar-grad);border-radius:99px;transition:width .25s ease}.pr.r i{background:var(--red)}
 .lim{text-align:right}.lim input{width:84px;min-height:28px;padding:4px 6px;margin-top:2px;text-align:right;font-size:12px;border-radius:8px}
@@ -120,7 +120,6 @@ h1,h2,h3,p{margin:0}
 .bar-col b{font-size:10.5px;color:var(--ink)}
 .bar-pill{width:100%;max-width:28px;border-radius:8px;min-height:10px;transition:height .25s ease}
 
-/* Gráfico de rosca com legenda alinhada à direita */
 .ring-wrap{display:flex;align-items:center;gap:16px}
 .ring-leg{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .leg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
@@ -151,6 +150,7 @@ textarea{font:12px/1.4 monospace;min-height:80px}
 
 .bt{background:var(--btn-grad);color:var(--btn-fg);border:0;border-radius:12px;padding:10px 16px;font:700 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .bt.s{background:var(--surf2);color:var(--ink);border:1px solid var(--ln)}
+.bt.d{background:var(--al-bg);color:var(--red);border:1px solid var(--al-ln)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .al{background:var(--al-bg);border:1px solid var(--al-ln);color:var(--al-fg)}.al .ik,.al a{color:var(--red)}
 .dep{display:flex;gap:8px;margin-top:8px}
@@ -159,7 +159,6 @@ textarea{font:12px/1.4 monospace;min-height:80px}
 .ch{border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}.ch.ok{background:var(--tl);color:#0d8a5c}.ch.ap{background:var(--warn-bg);color:var(--warn-fg)}.ch.no{background:var(--al-bg);color:var(--red)}
 .ver{border-left:4px solid var(--pri);background:var(--surf2);padding:8px 12px;border-radius:0 12px 12px 0;margin-bottom:10px}
 
-/* Barra inferior com botão central roxo + igual ao layout da imagem */
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(440px,100%);display:flex;align-items:center;background:var(--surf);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:var(--nav-shadow);z-index:20}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mu);border-radius:12px;height:48px;font:600 10.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:0}
 #nav .on{color:var(--pri);font-weight:700}
@@ -342,7 +341,7 @@ const greet=()=>{const h=new Date().getHours();return(h<12?'Bom dia':h<18?'Boa t
 const initials=()=>S.name?S.name.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join(''):'JF';
 const syncBadge=()=>(S.sync&&S.sync.url)?`<div id="sync-ind" class="sync-badge"><i></i><span>Nuvem ok</span></div>`:`<div id="sync-ind" class="sync-badge" hidden></div>`;
 
-const trow=t=>`<div class="rw"><span class="ib" style="background:${t.type==='in'?'var(--tl)':'var(--lav)'};color:${t.type==='in'?'var(--teal)':'var(--pri)'}">${ico(t.cat)}</span><div class="tx"><b>${esc(t.desc)}</b><small>${esc(t.cat)}${!t.paid&&t.type==='out'&&t.date<today?' · <span class="r">Atrasada</span>':!t.paid?' · Pendente':''}</small></div><span class="am ${t.type}">${t.type==='in'?'+':'−'}${fmtV(t.val)}</span><button type="button" class="ck ${t.paid?'on':''}" onclick="paid('${t.id}')" title="${t.paid?'Confirmado':'Confirmar'}" aria-label="${t.type==='in'?'Recebido':'Pago'}">${SV('check')}</button><button type="button" class="eb" onclick="startEdit('${t.id}')" aria-label="Editar lançamento">${SV('edit')}</button><button type="button" class="xb" onclick="del('${t.id}')" aria-label="Excluir">${SV('x')}</button></div>`;
+const trow=t=>`<div class="rw"><span class="ib" style="background:${t.type==='in'?'var(--tl)':'var(--lav)'};color:${t.type==='in'?'var(--teal)':'var(--pri)'}">${ico(t.cat)}</span><div class="tx"><b>${esc(t.desc)}</b><small>${esc(t.cat)}${!t.paid&&t.type==='out'&&t.date<today?' · <span class="r">Atrasada</span>':!t.paid?' · Pendente':''}</small></div><span class="am ${t.type}">${t.type==='in'?'+':'−'}${fmtV(t.val)}</span><div class="row-acts"><button type="button" class="ck ${t.paid?'on':''}" onclick="paid('${t.id}')" title="${t.paid?'Confirmado':'Confirmar'}" aria-label="${t.type==='in'?'Recebido':'Pago'}">${SV('check')}</button><button type="button" class="eb" onclick="startEdit('${t.id}')" title="Editar" aria-label="Editar lançamento">${SV('edit')}</button><button type="button" class="xb" onclick="del('${t.id}')" title="Excluir lançamento" aria-label="Excluir lançamento">${SV('x')}</button></div></div>`;
 const empty=m=>`<p class="mu">${m}</p>`;
 
 function groups(){
@@ -438,7 +437,7 @@ function form(){
   const defDate=ed?ed.date:(cur===today.slice(0,7)?today:cur+'-01');
   const defVal=ed?fmtIn(ed.val):'';
   const defDesc=ed?ed.desc:'';
-  return `<div class="cd"><div class="cd-hd"><h2>${ed?'Editar lançamento':'Novo lançamento'}</h2><button type="button" class="link-btn" onclick="cancelEdit()">Fechar</button></div><div class="fg"><label>Tipo<select id="f-type" onchange="catOpts()"><option value="out"${!ed||ed.type==='out'?' selected':''}>Despesa</option><option value="in"${ed&&ed.type==='in'?' selected':''}>Entrada</option></select></label><label>${ed?'Valor (R$)':'Valor base (R$)'}<input id="f-val" inputmode="decimal" placeholder="0,00" value="${esc(defVal)}" oninput="buildMonthVals(true)"></label><label class="w">Descrição<input id="f-desc" autocomplete="off" value="${esc(defDesc)}"></label><label>Categoria<div class="cat-row"><select id="f-cat"></select><button type="button" class="cat-add" onclick="quickAddCat()" title="Criar nova categoria">+ Nova</button></div></label><label>Data<input type="date" id="f-date" value="${esc(defDate)}" onchange="buildMonthVals(true)"></label><label${ed?' hidden':''}>Modalidade<select id="f-mode" onchange="modeUI()"><option value="one">Único</option><option value="inst">Parcelado, valor fixo</option><option value="fixed">Fixo por 12 meses</option><option value="dec">Parcelado, com redução</option></select></label><label>Situação<select id="f-paid"><option value="0"${ed&&!ed.paid?' selected':''}>Pendente</option><option value="1"${ed&&ed.paid?' selected':''}>Confirmado</option></select></label><label id="f-nw" hidden>Parcelas<input id="f-n" type="number" min="2" max="120" value="6" oninput="buildMonthVals(true)"></label><label id="f-rw" hidden>Redução ao mês (%)<input id="f-red" inputmode="decimal" value="0" oninput="buildMonthVals(true)"></label><div id="f-mw" class="w mlist" hidden><div class="mhead"><span>Valores mês a mês (edite cada parcela)</span><button type="button" onclick="buildMonthVals(false)">Recalcular</button></div><div id="f-mrows" class="mrows"></div><div class="mtot"><span>Total das parcelas</span><b id="f-mtot">R$ 0,00</b></div></div></div><div class="bar"><button type="button" class="bt" onclick="addTx()">${ed?'Salvar alterações':'Salvar lançamento'}</button><button type="button" class="bt s" onclick="cancelEdit()">Cancelar</button></div></div>`;
+  return `<div class="cd"><div class="cd-hd"><h2>${ed?'Editar lançamento':'Novo lançamento'}</h2><button type="button" class="link-btn" onclick="cancelEdit()">Fechar</button></div><div class="fg"><label>Tipo<select id="f-type" onchange="catOpts()"><option value="out"${!ed||ed.type==='out'?' selected':''}>Despesa</option><option value="in"${ed&&ed.type==='in'?' selected':''}>Entrada</option></select></label><label>${ed?'Valor (R$)':'Valor base (R$)'}<input id="f-val" inputmode="decimal" placeholder="0,00" value="${esc(defVal)}" oninput="buildMonthVals(true)"></label><label class="w">Descrição<input id="f-desc" autocomplete="off" value="${esc(defDesc)}"></label><label>Categoria<div class="cat-row"><select id="f-cat"></select><button type="button" class="cat-add" onclick="quickAddCat()" title="Criar nova categoria">+ Nova</button></div></label><label>Data<input type="date" id="f-date" value="${esc(defDate)}" onchange="buildMonthVals(true)"></label><label${ed?' hidden':''}>Modalidade<select id="f-mode" onchange="modeUI()"><option value="one">Único</option><option value="inst">Parcelado, valor fixo</option><option value="fixed">Fixo por 12 meses</option><option value="dec">Parcelado, com redução</option></select></label><label>Situação<select id="f-paid"><option value="0"${ed&&!ed.paid?' selected':''}>Pendente</option><option value="1"${ed&&ed.paid?' selected':''}>Confirmado</option></select></label><label id="f-nw" hidden>Parcelas<input id="f-n" type="number" min="2" max="120" value="6" oninput="buildMonthVals(true)"></label><label id="f-rw" hidden>Redução ao mês (%)<input id="f-red" inputmode="decimal" value="0" oninput="buildMonthVals(true)"></label><div id="f-mw" class="w mlist" hidden><div class="mhead"><span>Valores mês a mês (edite cada parcela)</span><button type="button" onclick="buildMonthVals(false)">Recalcular</button></div><div id="f-mrows" class="mrows"></div><div class="mtot"><span>Total das parcelas</span><b id="f-mtot">R$ 0,00</b></div></div></div><div class="bar"><button type="button" class="bt" onclick="addTx()">${ed?'Salvar alterações':'Salvar lançamento'}</button><button type="button" class="bt s" onclick="cancelEdit()">Cancelar</button>${ed?`<button type="button" class="bt d" onclick="del('${ed.id}')">Excluir lançamento</button>`:''}</div></div>`;
 }
 function catOpts(selectedCat){
   const ty=$('#f-type').value;
