@@ -237,7 +237,7 @@ function recoverLocal(){
 }
 recoverLocal();
 
-let st,syncState='idle',syncing=false,syncDirty=false,lastPullAt=0,undoFn=null;
+let st,syncState='idle',syncing=false,syncDirty=false,lastLocalEditAt=0,lastPullAt=0,undoFn=null;
 function setSyncUI(state,label){
   syncState=state;
   const el=$('#sync-ind');
@@ -249,6 +249,7 @@ function setSyncUI(state,label){
   el.innerHTML=`<i></i><span>${esc(label||(state==='busy'?'Sincronizando...':state==='pending'?'Pendente...':state==='err'?'Falha':'Nuvem ok'))}</span>`;
 }
 const save=(skipPush=false,allowEmpty=false)=>{
+  lastLocalEditAt=Date.now();
   try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
   const c=S.sync;
   if(!skipPush&&c&&c.auto&&c.url){
@@ -256,7 +257,7 @@ const save=(skipPush=false,allowEmpty=false)=>{
     syncDirty=true;
     setSyncUI('pending','Pendente...');
     clearTimeout(st);
-    st=setTimeout(()=>push(0,allowEmpty),1800);
+    st=setTimeout(()=>push(0,allowEmpty),1200);
   }
 };
 
@@ -488,16 +489,17 @@ function updMonthTot(){
 function addTx(){
   const ty=$('#f-type').value,desc=$('#f-desc').value.trim(),val=num($('#f-val').value),date=$('#f-date').value,cat=$('#f-cat').value;
   if(!desc||!date)return toast('Preencha descrição e data.');
+  const ts=Date.now();
   if(editId){
     if(!val)return toast('Informe um valor válido.');
     const t=S.tx.find(x=>x.id===editId);
-    if(t){t.type=ty;t.desc=desc;t.cat=cat;t.date=date;t.val=rnd(Math.max(0,val));t.paid=$('#f-paid').value==='1';t.upd=Date.now()}
+    if(t){t.type=ty;t.desc=desc;t.cat=cat;t.date=date;t.val=rnd(Math.max(0,val));t.paid=$('#f-paid').value==='1';t.upd=ts}
     editId=null;showF=false;cur=date.slice(0,7);tab='home';
     save();toast('Lançamento atualizado.');render();
     return;
   }
   const mode=$('#f-mode').value;
-  const n=mode==='one'?1:mode==='fixed'?12:Math.max(2,parseInt($('#f-n').value)||2),red=num($('#f-red').value),gid=uid(),ts=Date.now();
+  const n=mode==='one'?1:mode==='fixed'?12:Math.max(2,parseInt($('#f-n').value)||2),red=num($('#f-red').value),gid=uid();
   const anchorDay=Number(date.split('-')[2]);
   if(mode==='dec'){
     const inputs=[...document.querySelectorAll('#f-mrows input.mval')];
@@ -536,7 +538,14 @@ function barsHtml(){
   const outs=ms.map(m=>tot(m,'out')),mx=Math.max(1,...outs);
   return `<div class="bar-cols">${outs.map((v,i)=>{const h=Math.round((v/mx)*86);const isCur=ms[i]===cur;return `<div class="bar-col"><b>${v?Math.round(v/1000*10)/10+'k':'0'}</b><div class="bar-pill" style="height:${Math.max(10,h)}px;background:${isCur?'var(--pri)':'var(--bar-muted)'}"></div><span>${mShort(ms[i])}</span></div>`}).join('')}</div>`;
 }
-function setBud(i,v){S.bud[S.cats.out[i]]=num(v);save();render()}
+function setBud(i,v){
+  const catName=S.cats.out[i];
+  if(!catName)return;
+  S.bud[catName]=num(v);
+  save();
+  render();
+  toast(`Limite de "${catName}" atualizado.`);
+}
 
 function vFlow(){
   const s=stats(),free=s.i-s.o,neg=free<0;
@@ -668,8 +677,9 @@ async function pull(opts={}){
   const c=S.sync||{};
   if(!c.url){if(manual)toast('Cole o endereço do Apps Script.');return}
   if(!manual&&!c.auto)return;
-  if(syncing||syncDirty)return;
+  if(syncing||syncDirty||st)return;
   const nowMs=Date.now();
+  if(!manual&&(nowMs-lastLocalEditAt<4500))return;
   if(!manual&&!silent&&(nowMs-lastPullAt<8000))return;
   lastPullAt=nowMs;
   syncing=true;
@@ -688,6 +698,7 @@ async function pull(opts={}){
       if(manual)toast('A planilha ainda está vazia.');
       return;
     }
+    if(syncDirty||st||(Date.now()-lastLocalEditAt<2500))return;
     const rem=j.data;
     const txM=mergeList(S.tx,rem.tx,S.del&&S.del.tx);
     const glM=mergeList(S.goals,rem.goals,S.del&&S.del.goals);
@@ -728,10 +739,10 @@ window.addEventListener('focus',()=>{if(S.sync&&S.sync.auto&&S.sync.url)pull({si
 window.addEventListener('online',()=>{if(S.sync&&S.sync.auto&&S.sync.url)pull({silent:true})});
 window.addEventListener('pagehide',flushBeacon);
 setInterval(()=>{
-  if(document.visibilityState==='visible'&&S.sync&&S.sync.auto&&S.sync.url&&!syncDirty&&!syncing){
+  if(document.visibilityState==='visible'&&S.sync&&S.sync.auto&&S.sync.url&&!syncDirty&&!syncing&&!st){
     pull({silent:true});
   }
-},20000);
+},25000);
 
 function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='gestor-backup.json';a.click()}catch(e){}toast('Backup gerado.')}
 function rest(){try{const s=JSON.parse($('#bk').value);if(!Array.isArray(s.tx))throw 0;const ts=Date.now();s.tx.forEach(t=>{if(!t.upd)t.upd=ts});(s.goals||[]).forEach(g=>{if(!g.upd)g.upd=ts});S=Object.assign(JSON.parse(JSON.stringify(DEF)),s,{del:{tx:[],goals:[]},sync:S.sync});save();render();toast('Backup restaurado.')}catch(e){toast('Texto de backup inválido.')}}
