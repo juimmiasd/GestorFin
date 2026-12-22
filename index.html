@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Poupi Família — Controle Financeiro</title>
+  <meta name="theme-color" content="#6C47FF" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            poupi: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              500: '#7C3AED',
+              600: '#6C47FF',
+              700: '#5B21B6',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(108, 71, 255, 0.12)',
+            card: '0 2px 12px rgba(15, 23, 42, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-pb { padding-bottom: calc(5.5rem + var(--safe-bottom)); }
+    .safe-pt { padding-top: calc(0.75rem + var(--safe-top)); }
+    .nav-bottom-safe { padding-bottom: calc(0.5rem + var(--safe-bottom)); }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.25s ease-out; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse-dot { animation: pulseDot 1.4s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Container Principal (Desktop com sidebar lateral, Mobile em coluna) -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Desktop -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 px-4 py-6 z-30">
+      <div class="flex items-center gap-3 px-2 mb-8">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-poupi-600 to-fuchsia-500 flex items-center justify-center text-white shadow-soft font-extrabold text-lg">
+          P
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight tracking-tight">Poupi <span class="text-poupi-600 dark:text-violet-400">Família</span></h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Controle inteligente</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5 flex-1">
+        <button data-nav="dashboard" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <span>🏠</span> Principal
+        </button>
+        <button data-nav="transactions" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <span>💸</span> Transações & Contas
+        </button>
+        <button data-nav="planning" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <span>🎯</span> Planejamento
+        </button>
+        <button data-nav="more" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all">
+          <span>⚙️</span> Mais & Nuvem
+        </button>
+      </nav>
+
+      <div class="mt-auto space-y-3">
+        <button onclick="openTxModal()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-poupi-600 to-violet-600 hover:from-poupi-700 hover:to-violet-700 text-white font-bold text-sm shadow-soft transition-all flex items-center justify-center gap-2">
+          <span class="text-lg leading-none">+</span> Novo Lançamento
+        </button>
+        <div id="syncBadgeDesktop" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span class="flex items-center gap-2"><span class="sync-dot w-2 h-2 rounded-full bg-slate-400"></span><span class="sync-text">Local</span></span>
+          <button onclick="syncPull()" class="text-poupi-600 dark:text-violet-400 hover:underline font-semibold">Sincronizar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área de Conteúdo -->
+    <main class="flex-1 lg:pl-64 flex flex-col min-w-0">
+
+      <!-- Cabeçalho Superior -->
+      <header class="sticky top-0 z-20 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 safe-pt pb-3 px-4 lg:px-8">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <!-- Logo mobile -->
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-poupi-600 to-fuchsia-500 flex items-center justify-center text-white font-extrabold shadow-soft">P</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="greetingText" class="text-base sm:text-lg font-extrabold tracking-tight">Olá, Família!</h2>
+                <span id="syncBadgeMobile" class="lg:hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  <span class="sync-dot w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  <span class="sync-text">Local</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Resumo financeiro sincronizado em tempo real</p>
+            </div>
+          </div>
+
+          <!-- Seletor de Mês/Ano + Botão Tema -->
+          <div class="flex items-center gap-2">
+            <div class="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1 shadow-sm">
+              <button onclick="changeMonth(-1)" aria-label="Mês anterior" class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-slate-600 dark:text-slate-300">‹</button>
+              <span id="currentMonthLabel" class="px-2.5 sm:px-3 text-xs sm:text-sm font-bold min-w-[110px] sm:min-w-[130px] text-center capitalize">Dez 2026</span>
+              <button onclick="changeMonth(1)" aria-label="Próximo mês" class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-slate-600 dark:text-slate-300">›</button>
+            </div>
+            <button onclick="toggleTheme()" id="themeToggleBtn" title="Alternar tema" class="w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              🌙
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Conteúdo das Abas -->
+      <div class="flex-1 w-full max-w-5xl mx-auto px-4 lg:px-8 py-5 safe-pb lg:pb-12">
+
+        <!-- ================= ABA 1: PRINCIPAL (DASHBOARD) ================= -->
+        <section id="tab-dashboard" class="tab-section space-y-5 animate-slide-up">
+
+          <!-- Card de Saldo Atual Ampliado -->
+          <div id="balanceHeroCard" class="rounded-3xl p-6 sm:p-7 text-white shadow-soft transition-all duration-300 bg-gradient-to-br from-poupi-600 via-violet-600 to-emerald-500">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-white/80 text-xs sm:text-sm font-medium uppercase tracking-wider">Saldo do Mês</p>
+                <h3 id="heroBalanceValue" class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-1">R$ 0,00</h3>
+                <p id="heroBalanceHint" class="text-xs sm:text-sm text-white/90 mt-2 font-medium">Tudo sob controle neste mês ✨</p>
+              </div>
+              <div id="heroBalanceIcon" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+                💰
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/20">
+              <div>
+                <p class="text-[11px] uppercase tracking-wide text-white/75">Receitas</p>
+                <p id="summaryIncome" class="text-sm sm:text-base font-bold mt-0.5">R$ 0,00</p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wide text-white/75">Despesas</p>
+                <p id="summaryExpense" class="text-sm sm:text-base font-bold mt-0.5">R$ 0,00</p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wide text-white/75">Contas Pagas</p>
+                <p id="summaryPaid" class="text-sm sm:text-base font-bold mt-0.5">R$ 0,00</p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wide text-white/75">Em Aberto</p>
+                <p id="summaryOpen" class="text-sm sm:text-base font-bold mt-0.5">R$ 0,00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assistente Rápido Poupi IA -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-poupi-100 dark:border-slate-800 shadow-card">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-poupi-50 dark:bg-violet-950/60 text-poupi-600 dark:text-violet-400 flex items-center justify-center text-base">✨</span>
+                <div>
+                  <h4 class="font-bold text-sm">Assistente Poupi IA</h4>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Digite ex: "Mercado 150", "Gasolina 200", "Salário 4500"</p>
+                </div>
+              </div>
+            </div>
+            <form id="aiQuickForm" class="flex flex-col sm:flex-row gap-2">
+              <input id="aiQuickInput" type="text" placeholder="Ex: Mercado 185,50 ou Uber 32" class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-poupi-600 hover:bg-poupi-700 text-white font-bold text-sm transition-colors">Lançar</button>
+                <button type="button" onclick="aiPrefillModal()" class="px-4 py-3 rounded-2xl bg-poupi-50 dark:bg-slate-800 text-poupi-600 dark:text-violet-300 font-semibold text-sm hover:bg-poupi-100 transition-colors">Detalhar</button>
+              </div>
+            </form>
+            <div id="aiTipBox" class="mt-3 px-3.5 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs text-emerald-800 dark:text-emerald-300 font-medium flex items-center gap-2">
+              <span>💡</span>
+              <span id="aiTipText">Analisando seus gastos do mês...</span>
+            </div>
+          </div>
+
+          <!-- Grid: Gastos por Categoria + Resumo de Metas -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Gastos por Categoria -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-base">Gastos por Categoria</h4>
+                <button onclick="switchTab('transactions')" class="text-xs font-semibold text-poupi-600 dark:text-violet-400 hover:underline">Ver extrato</button>
+              </div>
+              <div id="categoryChartList" class="space-y-3.5"></div>
+            </div>
+
+            <!-- Resumo de Metas / Cofrinhos -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-base">Metas & Cofrinhos</h4>
+                <button onclick="switchTab('planning')" class="text-xs font-semibold text-poupi-600 dark:text-violet-400 hover:underline">Gerenciar</button>
+              </div>
+              <div id="dashboardGoalsList" class="space-y-3.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ABA 2: TRANSAÇÕES E CONTAS A PAGAR ================= -->
+        <section id="tab-transactions" class="tab-section hidden space-y-5 animate-slide-up">
+
+          <!-- Painéis Resumo Contas a Pagar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-amber-200 dark:border-amber-900/50 shadow-card flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Total em Aberto</p>
+                <p id="billsOpenTotal" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                <p id="billsOpenCount" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 contas pendentes</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-2xl">⏳</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-emerald-200 dark:border-emerald-900/50 shadow-card flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total Pago</p>
+                <p id="billsPaidTotal" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                <p id="billsPaidCount" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 contas quitadas</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-2xl">✅</div>
+            </div>
+          </div>
+
+          <!-- Sub-toggle Extrato vs Contas a Pagar -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-card space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl w-full sm:w-auto">
+                <button id="subBtnExtract" onclick="setTxView('extract')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-poupi-600 dark:text-violet-400">Extrato Completo</button>
+                <button id="subBtnBills" onclick="setTxView('bills')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">Contas a Pagar</button>
+              </div>
+              <button onclick="openTxModal()" class="px-4 py-2.5 rounded-2xl bg-poupi-600 hover:bg-poupi-700 text-white text-xs font-bold shadow-sm transition-colors">+ Novo Lançamento</button>
+            </div>
+
+            <!-- Filtros e Busca -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="txSearchInput" type="text" oninput="renderTransactions()" placeholder="Buscar por descrição ou categoria..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              <select id="txFilterSelect" onchange="renderTransactions()" class="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-poupi-600">
+                <option value="all">Todas</option>
+                <option value="income">Receitas</option>
+                <option value="expense">Despesas</option>
+                <option value="paid">Pagas</option>
+                <option value="open">Em Aberto</option>
+              </select>
+            </div>
+
+            <!-- Lista de Transações -->
+            <div id="transactionsList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- ================= ABA 3: PLANEJAMENTO ================= -->
+        <section id="tab-planning" class="tab-section hidden space-y-5 animate-slide-up">
+
+          <!-- Metas e Cofrinhos -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-extrabold text-lg">Metas & Cofrinhos</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhe reservas e faça aportes rápidos</p>
+              </div>
+              <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-2xl bg-poupi-600 hover:bg-poupi-700 text-white text-xs font-bold">+ Nova Meta</button>
+            </div>
+            <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Simulador Meus Desejos -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-poupi-100 dark:border-slate-800 shadow-card">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-10 h-10 rounded-2xl bg-poupi-50 dark:bg-violet-950/60 flex items-center justify-center text-xl">🛍️</div>
+              <div>
+                <h3 class="font-extrabold text-lg">Simulador "Meus Desejos"</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Veja se uma compra parcelada cabe no orçamento dos próximos meses</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nome do desejo</label>
+                <input id="wishName" type="text" placeholder="Ex: Geladeira nova" oninput="calcWishSimulator()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Valor total (R$)</label>
+                <input id="wishValue" type="number" step="0.01" placeholder="3600" oninput="calcWishSimulator()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Parcelas</label>
+                <input id="wishMonths" type="number" min="1" max="48" value="12" oninput="calcWishSimulator()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              </div>
+            </div>
+            <div id="wishResultBox" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm">
+              Preencha o valor e o número de parcelas para simular o impacto mensal.
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ABA 4: MAIS & NUVEM ================= -->
+        <section id="tab-more" class="tab-section hidden space-y-5 animate-slide-up">
+
+          <!-- Sincronização Google Sheets / Apps Script -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-lg">Sincronização Google Sheets</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Conecte seu Web App do Google Apps Script (<code class="text-poupi-600 dark:text-violet-400">/exec</code>) sem senha</p>
+              </div>
+              <span id="syncStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Local</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">URL do Web App (/exec)</label>
+              <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/SEU_ID/exec" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveGasUrl()" class="px-4 py-2.5 rounded-2xl bg-poupi-600 hover:bg-poupi-700 text-white text-xs font-bold">Salvar URL</button>
+              <button onclick="syncPull()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇️ Baixar da Nuvem</button>
+              <button onclick="syncPush(true)" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-bold">⬆️ Enviar para Nuvem</button>
+            </div>
+
+            <p id="lastSyncText" class="text-[11px] text-slate-500 dark:text-slate-400">Última sincronização: nunca</p>
+          </div>
+
+          <!-- Categorias -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card space-y-4">
+            <h3 class="font-extrabold text-lg">Categorias</h3>
+            <form onsubmit="addCategory(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="newCatInput" type="text" placeholder="Nova categoria (ex: Pets, Educação)" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+              <button type="submit" class="px-4 py-2.5 rounded-2xl bg-poupi-600 text-white text-xs font-bold">+ Adicionar</button>
+            </form>
+            <div id="categoriesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Backup JSON e Tema -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-card space-y-4">
+            <h3 class="font-extrabold text-lg">Backup & Preferências</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">📥 Exportar JSON</button>
+              <label class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer">
+                📤 Importar JSON
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+              <button onclick="toggleTheme()" class="px-4 py-2.5 rounded-2xl bg-poupi-50 dark:bg-violet-950/50 text-poupi-600 dark:text-violet-300 text-xs font-bold">🌓 Alternar Tema</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Barra de Navegação Inferior (Mobile) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 z-30 nav-bottom-safe px-2 pt-2">
+    <div class="grid grid-cols-5 items-center max-w-md mx-auto">
+      <button data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center gap-1 py-1 text-[11px] font-semibold">
+        <span class="text-lg">🏠</span><span>Principal</span>
+      </button>
+      <button data-nav="transactions" class="nav-btn-mobile flex flex-col items-center gap-1 py-1 text-[11px] font-semibold">
+        <span class="text-lg">💸</span><span>Transações</span>
+      </button>
+      <div class="flex justify-center -mt-7">
+        <button onclick="openTxModal()" aria-label="Novo lançamento" class="w-14 h-14 rounded-full bg-gradient-to-br from-poupi-600 to-violet-600 text-white shadow-soft flex items-center justify-center text-3xl font-light border-4 border-slate-50 dark:border-slate-950 active:scale-95 transition-transform">
+          +
+        </button>
+      </div>
+      <button data-nav="planning" class="nav-btn-mobile flex flex-col items-center gap-1 py-1 text-[11px] font-semibold">
+        <span class="text-lg">🎯</span><span>Metas</span>
+      </button>
+      <button data-nav="more" class="nav-btn-mobile flex flex-col items-center gap-1 py-1 text-[11px] font-semibold">
+        <span class="text-lg">⚙️</span><span>Mais</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal de Lançamento (Criar / Editar) -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="txModalTitle" class="text-lg font-extrabold">Novo Lançamento</h3>
+        <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+
+      <form id="txForm" onsubmit="saveTransaction(event)" class="space-y-4">
+        <input type="hidden" id="txEditId" />
+
+        <!-- Tipo: Despesa / Receita -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+          <button type="button" id="typeExpenseBtn" onclick="setTxType('expense')" class="py-2.5 rounded-xl text-sm font-bold transition-all">Despesa</button>
+          <button type="button" id="typeIncomeBtn" onclick="setTxType('income')" class="py-2.5 rounded-xl text-sm font-bold transition-all">Receita</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Descrição</label>
+          <input id="txDesc" type="text" required placeholder="Ex: Supermercado, Luz, Salário..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Valor (R$)</label>
+            <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0,00" oninput="renderVariableInstallments()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Data</label>
+            <input id="txDate" type="date" required onchange="renderVariableInstallments()" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
+            <select id="txCategory" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600"></select>
+          </div>
+          <div class="flex items-end">
+            <label class="w-full flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input id="txPaid" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-sm font-semibold">Já está paga</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Modo de lançamento (apenas ao criar novo) -->
+        <div id="txModeWrapper" class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Modo de lançamento</label>
+          <select id="txMode" onchange="toggleModeFields()" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-poupi-600">
+            <option value="single">Único</option>
+            <option value="fixed12">Fixo por 12 meses</option>
+            <option value="installment_fixed">Parcelado com valor fixo</option>
+            <option value="installment_var">Parcelado variável / decrescente mês a mês</option>
+          </select>
+
+          <div id="installmentCountWrapper" class="hidden">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Número de parcelas</label>
+            <input id="txInstallments" type="number" min="2" max="60" value="3" oninput="renderVariableInstallments()" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-poupi-600" />
+          </div>
+
+          <div id="variableInstallmentsContainer" class="hidden space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-poupi-600 to-violet-600 hover:from-poupi-700 hover:to-violet-700 text-white font-bold text-sm shadow-soft transition-all">
+          Salvar Lançamento
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Meta / Cofrinho -->
+  <div id="goalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">Nova Meta / Cofrinho</h3>
+        <button onclick="closeGoalModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <form onsubmit="saveGoal(event)" class="space-y-3.5">
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Ícone</label>
+            <input id="goalEmoji" type="text" value="🎯" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-lg" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Nome da meta</label>
+            <input id="goalName" type="text" required placeholder="Ex: Reserva de Emergência" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor alvo (R$)</label>
+            <input id="goalTarget" type="number" step="0.01" min="1" required placeholder="5000" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Guardado (R$)</label>
+            <input id="goalCurrent" type="number" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-poupi-600 text-white font-bold text-sm">Criar Meta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação com Desfazer (Undo) -->
+  <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-xl text-sm font-medium min-w-[260px] justify-between">
+      <span id="toastMessage">Ação realizada</span>
+      <button id="toastUndoBtn" class="hidden text-violet-300 dark:text-poupi-600 font-bold hover:underline">Desfazer</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL & PERSISTÊNCIA LOCAL
+    // =========================================================================
+    const STORAGE_KEY = 'poupi_familia_state_v1';
+    const DEFAULT_CATEGORIES = [
+      'Alimentação', 'Moradia', 'Transporte', 'Saúde',
+      'Educação', 'Lazer', 'Compras', 'Salário', 'Outros'
+    ];
+
+    let state = {
+      transactions: [],
+      goals: [],
+      categories: [...DEFAULT_CATEGORIES],
+      gasUrl: '',
+      theme: 'light',
+      lastSync: null
+    };
+
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth(); // 0..11
+    let currentTab = 'dashboard';
+    let currentTxView = 'extract'; // 'extract' | 'bills'
+    let modalTxType = 'expense';
+    let syncDebounceTimer = null;
+    let toastTimer = null;
+    let undoCallback = null;
+
+    // Utilitários
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const monthKey = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
+    const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+    // Tratamento seguro de datas em dias 30 e 31 ao avançar meses
+    function addMonthsSafe(isoDate, monthsToAdd) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const targetMonthIndex = (m - 1) + monthsToAdd;
+      const targetYear = y + Math.floor(targetMonthIndex / 12);
+      const targetMonth = ((targetMonthIndex % 12) + 12) % 12; // 0..11
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const safeDay = Math.min(d, lastDay);
+      return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES],
+            gasUrl: parsed.gasUrl || '',
+            theme: parsed.theme || 'light',
+            lastSync: parsed.lastSync || null
+          };
+        } else {
+          // Dados iniciais de exemplo para primeiro acesso
+          const today = new Date();
+          const ym = monthKey(today.getFullYear(), today.getMonth());
+          state.transactions = [
+            { id: uid(), type: 'income', desc: 'Salário Família', amount: 6500, date: `${ym}-05`, category: 'Salário', paid: true, synced: false, updatedAt: Date.now() },
+            { id: uid(), type: 'expense', desc: 'Aluguel / Condomínio', amount: 1850, date: `${ym}-10`, category: 'Moradia', paid: true, synced: false, updatedAt: Date.now() },
+            { id: uid(), type: 'expense', desc: 'Supermercado Mensal', amount: 740.50, date: `${ym}-15`, category: 'Alimentação', paid: false, synced: false, updatedAt: Date.now() },
+          ];
+          state.goals = [
+            { id: uid(), emoji: '🛡️', name: 'Reserva de Emergência', target: 15000, current: 4200 },
+            { id: uid(), emoji: '✈️', name: 'Viagem em Família', target: 6000, current: 1800 }
+          ];
+        }
+      } catch (e) {
+        console.error('Erro ao carregar localStorage:', e);
+      }
+      applyTheme();
+      document.getElementById('gasUrlInput').value = state.gasUrl || '';
+      updateLastSyncText();
+    }
+
+    function persistLocal(triggerCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+      if (triggerCloud && state.gasUrl) {
+        scheduleSyncPush();
+      }
+    }
+
+    // =========================================================================
+    // TEMA & NAVEGAÇÃO
+    // =========================================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        if (btn) btn.textContent = '☀️';
+      } else {
+        root.classList.remove('dark');
+        if (btn) btn.textContent = '🌙';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persistLocal(false);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all ${
+          active ? 'bg-poupi-50 dark:bg-violet-950/60 text-poupi-600 dark:text-violet-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn-mobile flex flex-col items-center gap-1 py-1 text-[11px] font-semibold ${
+          active ? 'text-poupi-600 dark:text-violet-400' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      const d = new Date(currentYear, currentMonth + delta, 1);
+      currentYear = d.getFullYear();
+      currentMonth = d.getMonth();
+      renderAll();
+    }
+
+    function setTxView(view) {
+      currentTxView = view;
+      const bExt = document.getElementById('subBtnExtract');
+      const bBill = document.getElementById('subBtnBills');
+      if (view === 'extract') {
+        bExt.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-poupi-600 dark:text-violet-400';
+        bBill.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300';
+      } else {
+        bBill.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-poupi-600 dark:text-violet-400';
+        bExt.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300';
+      }
+      renderTransactions();
+    }
+
+    // =========================================================================
+    // TOAST COM DESFAZER (UNDO)
+    // =========================================================================
+    function showToast(msg, onUndo = null) {
+      clearTimeout(toastTimer);
+      const box = document.getElementById('toastContainer');
+      const txt = document.getElementById('toastMessage');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      txt.textContent = msg;
+      undoCallback = onUndo;
+      if (onUndo) {
+        undoBtn.classList.remove('hidden');
+        undoBtn.onclick = () => {
+          onUndo();
+          box.classList.add('hidden');
+        };
+      } else {
+        undoBtn.classList.add('hidden');
+      }
+      box.classList.remove('hidden');
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        undoCallback = null;
+      }, onUndo ? 5000 : 2800);
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO
+    // =========================================================================
+    function getMonthTransactions() {
+      const key = monthKey(currentYear, currentMonth);
+      return state.transactions
+        .filter(t => (t.date || '').startsWith(key))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function renderAll() {
+      document.getElementById('currentMonthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+      const monthTx = getMonthTransactions();
+
+      const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const paid = monthTx.filter(t => t.type === 'expense' && t.paid).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const open = monthTx.filter(t => t.type === 'expense' && !t.paid).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const balance = income - expense;
+
+      // Hero Card Saldo
+      const heroCard = document.getElementById('balanceHeroCard');
+      const heroHint = document.getElementById('heroBalanceHint');
+      const heroIcon = document.getElementById('heroBalanceIcon');
+      document.getElementById('heroBalanceValue').textContent = fmtBRL(balance);
+      document.getElementById('summaryIncome').textContent = fmtBRL(income);
+      document.getElementById('summaryExpense').textContent = fmtBRL(expense);
+      document.getElementById('summaryPaid').textContent = fmtBRL(paid);
+      document.getElementById('summaryOpen').textContent = fmtBRL(open);
+
+      if (balance < 0) {
+        heroCard.className = 'rounded-3xl p-6 sm:p-7 text-white shadow-soft transition-all duration-300 bg-gradient-to-br from-red-600 via-rose-600 to-red-700';
+        heroHint.textContent = 'Atenção: despesas superaram as receitas neste mês.';
+        heroIcon.textContent = '⚠️';
+      } else {
+        heroCard.className = 'rounded-3xl p-6 sm:p-7 text-white shadow-soft transition-all duration-300 bg-gradient-to-br from-poupi-600 via-violet-600 to-emerald-500';
+        heroHint.textContent = income > 0 ? 'Saldo positivo! Bom ritmo de economia ✨' : 'Comece lançando suas receitas e despesas.';
+        heroIcon.textContent = '💰';
+      }
+
+      // Dica Poupi IA
+      updateAiTip(income, expense, open);
+
+      // Gráfico de barras por categoria
+      renderCategoryBars(monthTx.filter(t => t.type === 'expense'));
+
+      // Metas no dashboard e planejamento
+      renderGoals();
+
+      // Transações e contas a pagar
+      document.getElementById('billsOpenTotal').textContent = fmtBRL(open);
+      document.getElementById('billsPaidTotal').textContent = fmtBRL(paid);
+      document.getElementById('billsOpenCount').textContent = `${monthTx.filter(t => t.type === 'expense' && !t.paid).length} contas pendentes`;
+      document.getElementById('billsPaidCount').textContent = `${monthTx.filter(t => t.type === 'expense' && t.paid).length} contas quitadas`;
+      renderTransactions();
+
+      // Categorias na aba Mais
+      renderCategoriesConfig();
+
+      // Simulador
+      calcWishSimulator();
+    }
+
+    function updateAiTip(income, expense, open) {
+      const tipEl = document.getElementById('aiTipText');
+      if (expense === 0 && income === 0) {
+        tipEl.textContent = 'Dica Poupi IA: experimente digitar "Mercado 150" acima para lançar em 1 segundo.';
+      } else if (expense > income && income > 0) {
+        const diff = expense - income;
+        tipEl.textContent = `Alerta Poupi IA: você está ${fmtBRL(diff)} acima das receitas neste mês. Revise gastos variáveis.`;
+      } else if (open > 0) {
+        tipEl.textContent = `Poupi IA: você ainda tem ${fmtBRL(open)} em contas em aberto neste mês.`;
+      } else {
+        const ratio = income > 0 ? Math.round(((income - expense) / income) * 100) : 0;
+        tipEl.textContent = `Ótimo! Você está preservando cerca de ${ratio}% das receitas deste mês.`;
+      }
+    }
+
+    function renderCategoryBars(expenses) {
+      const container = document.getElementById('categoryChartList');
+      if (!expenses.length) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Nenhuma despesa registrada neste mês.</p>`;
+        return;
+      }
+      const total = expenses.reduce((s, t) => s + Number(t.amount || 0), 0) || 1;
+      const map = {};
+      expenses.forEach(t => {
+        const cat = t.category || 'Outros';
+        map[cat] = (map[cat] || 0) + Number(t.amount || 0);
+      });
+      const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const colors = ['bg-poupi-600', 'bg-emerald-500', 'bg-amber-500', 'bg-fuchsia-500', 'bg-sky-500', 'bg-rose-500'];
+      container.innerHTML = sorted.slice(0, 6).map(([cat, val], idx) => {
+        const pct = Math.round((val / total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${cat}</span>
+              <span>${fmtBRL(val)} <span class="text-slate-400">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${colors[idx % colors.length]} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTransactions() {
+      const listEl = document.getElementById('transactionsList');
+      const query = (document.getElementById('txSearchInput').value || '').toLowerCase().trim();
+      const filter = document.getElementById('txFilterSelect').value;
+
+      let items = getMonthTransactions();
+      if (currentTxView === 'bills') {
+        items = items.filter(t => t.type === 'expense');
+      }
+      if (filter === 'income') items = items.filter(t => t.type === 'income');
+      if (filter === 'expense') items = items.filter(t => t.type === 'expense');
+      if (filter === 'paid') items = items.filter(t => t.paid);
+      if (filter === 'open') items = items.filter(t => !t.paid);
+      if (query) {
+        items = items.filter(t => (t.desc || '').toLowerCase().includes(query) || (t.category || '').toLowerCase().includes(query));
+      }
+
+      if (!items.length) {
+        listEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Nenhum lançamento encontrado para este filtro.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(t => {
+        const isInc = t.type === 'income';
+        const dStr = (t.date || '').split('-').reverse().join('/');
+        return `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${!isInc ? `
+                <button onclick="togglePaid('${t.id}')" title="Marcar como paga" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${
+                  t.paid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                }">${t.paid ? '✓' : ''}</button>
+              ` : `
+                <div class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center text-xs shrink-0">↑</div>
+              `}
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate ${!isInc && t.paid ? 'line-through text-slate-400' : ''}">${t.desc}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${t.category || 'Outros'} • ${dStr} ${t.installmentLabel ? `• ${t.installmentLabel}` : ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-sm ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                ${isInc ? '+' : '-'}${fmtBRL(t.amount)}
+              </span>
+              <button onclick="openTxModal('${t.id}')" title="Editar" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>
+              <button onclick="deleteTx('${t.id}')" title="Excluir" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 text-xs">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGoals() {
+      const dashEl = document.getElementById('dashboardGoalsList');
+      const gridEl = document.getElementById('goalsGrid');
+      if (!state.goals.length) {
+        const empty = `<p class="text-sm text-slate-400 text-center py-4">Nenhuma meta cadastrada ainda.</p>`;
+        dashEl.innerHTML = empty;
+        gridEl.innerHTML = empty;
+        return;
+      }
+
+      dashEl.innerHTML = state.goals.slice(0, 3).map(g => {
+        const pct = Math.min(100, Math.round(((Number(g.current) || 0) / (Number(g.target) || 1)) * 100));
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${g.emoji || '🎯'} ${g.name}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-poupi-600 to-emerald-500 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${fmtBRL(g.current)} de ${fmtBRL(g.target)}</p>
+          </div>
+        `;
+      }).join('');
+
+      gridEl.innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, Math.round(((Number(g.current) || 0) / (Number(g.target) || 1)) * 100));
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${g.emoji || '🎯'}</span>
+                <div>
+                  <h4 class="font-bold text-sm">${g.name}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${fmtBRL(g.current)} / ${fmtBRL(g.target)}</p>
+                </div>
+              </div>
+              <button onclick="deleteGoal('${g.id}')" class="text-xs text-rose-500 hover:underline">Excluir</button>
+            </div>
+            <div class="w-full h-2.5 bg-white dark:bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-poupi-600 to-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="contributeGoal('${g.id}', 100)" class="flex-1 py-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/20">+ R$ 100</button>
+              <button onclick="contributeGoal('${g.id}', 500)" class="flex-1 py-2 rounded-xl bg-poupi-600/10 text-poupi-600 dark:text-violet-300 text-xs font-bold hover:bg-poupi-600/20">+ R$ 500</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategoriesConfig() {
+      const container = document.getElementById('categoriesList');
+      container.innerHTML = state.categories.map((cat, idx) => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          ${cat}
+          <button onclick="removeCategory(${idx})" class="text-slate-400 hover:text-rose-500">✕</button>
+        </span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // ASSISTENTE RÁPIDO POUPI IA (LOCAL)
+    // =========================================================================
+    function parseNaturalInput(text) {
+      const clean = (text || '').trim();
+      const numMatch = clean.match(/(\d+(?:[.,]\d{1,2})?)/);
+      if (!numMatch) return null;
+      const amount = parseFloat(numMatch[1].replace(',', '.'));
+      const desc = clean.replace(numMatch[0], '').replace(/r\$/i, '').trim() || 'Lançamento rápido';
+      const lower = desc.toLowerCase();
+      const isIncome = /(sal[aá]rio|receita|pix recebido|renda|freelance|bonus|b[oô]nus|dividendos)/.test(lower);
+      let category = isIncome ? 'Salário' : 'Outros';
+      if (/(mercado|supermercado|padaria|ifood|restaurante|lanche|caf[eé])/.test(lower)) category = 'Alimentação';
+      else if (/(gasolina|uber|99|combust[ií]vel|estacionamento|ipva|ônibus)/.test(lower)) category = 'Transporte';
+      else if (/(luz|energia|[aá]gua|aluguel|condom[ií]nio|internet|g[aá]s)/.test(lower)) category = 'Moradia';
+      else if (/(farm[aá]cia|m[eé]dico|consulta|rem[eé]dio|plano de sa[uú]de)/.test(lower)) category = 'Saúde';
+      else if (/(cinema|netflix|viagem|show|lazer|spotify)/.test(lower)) category = 'Lazer';
+      return { desc, amount, type: isIncome ? 'income' : 'expense', category };
+    }
+
+    document.getElementById('aiQuickForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('aiQuickInput');
+      const parsed = parseNaturalInput(input.value);
+      if (!parsed) {
+        showToast('Digite uma descrição e um valor. Ex: "Mercado 150"');
+        return;
+      }
+      const d = new Date();
+      const dateStr = `${monthKey(currentYear, currentMonth)}-${String(Math.min(d.getDate(), 28)).padStart(2, '0')}`;
+      const newTx = {
+        id: uid(),
+        ...parsed,
+        date: dateStr,
+        paid: parsed.type === 'income',
+        synced: false,
+        updatedAt: Date.now()
+      };
+      state.transactions.push(newTx);
+      input.value = '';
+      persistLocal(true);
+      renderAll();
+      showToast(`Lançado: ${newTx.desc} (${fmtBRL(newTx.amount)})`, () => {
+        state.transactions = state.transactions.filter(t => t.id !== newTx.id);
+        persistLocal(true);
+        renderAll();
+      });
+    });
+
+    function aiPrefillModal() {
+      const parsed = parseNaturalInput(document.getElementById('aiQuickInput').value);
+      openTxModal();
+      if (parsed) {
+        setTxType(parsed.type);
+        document.getElementById('txDesc').value = parsed.desc;
+        document.getElementById('txAmount').value = parsed.amount;
+        document.getElementById('txCategory').value = parsed.category;
+      }
+    }
+
+    // =========================================================================
+    // MODAL DE TRANSAÇÕES (CRUD + 3 MODOS DE LANÇAMENTO)
+    // =========================================================================
+    function populateCategorySelect() {
+      const sel = document.getElementById('txCategory');
+      sel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function setTxType(type) {
+      modalTxType = type;
+      const eBtn = document.getElementById('typeExpenseBtn');
+      const iBtn = document.getElementById('typeIncomeBtn');
+      if (type === 'expense') {
+        eBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-rose-500 text-white shadow-sm';
+        iBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300';
+      } else {
+        iBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white shadow-sm';
+        eBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function openTxModal(editId = null) {
+      populateCategorySelect();
+      const modal = document.getElementById('txModal');
+      const modeWrapper = document.getElementById('txModeWrapper');
+      document.getElementById('txEditId').value = editId || '';
+      document.getElementById('txMode').value = 'single';
+      toggleModeFields();
+
+      if (editId) {
+        const tx = state.transactions.find(t => t.id === editId);
+        if (!tx) return;
+        document.getElementById('txModalTitle').textContent = 'Editar Lançamento';
+        modeWrapper.classList.add('hidden');
+        setTxType(tx.type);
+        document.getElementById('txDesc').value = tx.desc;
+        document.getElementById('txAmount').value = tx.amount;
+        document.getElementById('txDate').value = tx.date;
+        document.getElementById('txCategory').value = tx.category || state.categories[0];
+        document.getElementById('txPaid').checked = !!tx.paid;
+      } else {
+        document.getElementById('txModalTitle').textContent = 'Novo Lançamento';
+        modeWrapper.classList.remove('hidden');
+        setTxType('expense');
+        document.getElementById('txDesc').value = '';
+        document.getElementById('txAmount').value = '';
+        const today = new Date();
+        document.getElementById('txDate').value = `${monthKey(currentYear, currentMonth)}-${String(Math.min(today.getDate(), 28)).padStart(2, '0')}`;
+        document.getElementById('txPaid').checked = false;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleModeFields() {
+      const mode = document.getElementById('txMode').value;
+      const countWrap = document.getElementById('installmentCountWrapper');
+      const varWrap = document.getElementById('variableInstallmentsContainer');
+      if (mode === 'installment_fixed' || mode === 'installment_var') {
+        countWrap.classList.remove('hidden');
+      } else {
+        countWrap.classList.add('hidden');
+      }
+      if (mode === 'installment_var') {
+        varWrap.classList.remove('hidden');
+        renderVariableInstallments();
+      } else {
+        varWrap.classList.add('hidden');
+      }
+    }
+
+    function renderVariableInstallments() {
+      if (document.getElementById('txMode').value !== 'installment_var') return;
+      const count = Math.max(2, Math.min(60, parseInt(document.getElementById('txInstallments').value, 10) || 2));
+      const baseVal = parseFloat(document.getElementById('txAmount').value) || 0;
+      const baseDate = document.getElementById('txDate').value || new Date().toISOString().slice(0, 10);
+      const container = document.getElementById('variableInstallmentsContainer');
+      let html = '<p class="text-[11px] font-semibold text-poupi-600 dark:text-violet-400">Ajuste o valor de cada parcela mês a mês:</p>';
+      for (let i = 0; i < count; i++) {
+        const dt = addMonthsSafe(baseDate, i).split('-').reverse().join('/');
+        html += `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 w-24 shrink-0">${i + 1}/${count} (${dt})</span>
+            <input type="number" step="0.01" min="0.01" value="${baseVal ? baseVal.toFixed(2) : ''}" data-var-idx="${i}" placeholder="Valor R$" class="var-inst-input flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const editId = document.getElementById('txEditId').value;
+      const desc = document.getElementById('txDesc').value.trim();
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      const date = document.getElementById('txDate').value;
+      const category = document.getElementById('txCategory').value;
+      const paid = document.getElementById('txPaid').checked;
+      const mode = document.getElementById('txMode').value;
+
+      if (!desc || amount <= 0 || !date) return;
+
+      if (editId) {
+        const idx = state.transactions.findIndex(t => t.id === editId);
+        if (idx >= 0) {
+          state.transactions[idx] = { ...state.transactions[idx], type: modalTxType, desc, amount, date, category, paid, synced: false, updatedAt: Date.now() };
+        }
+        showToast('Lançamento atualizado');
+      } else if (mode === 'fixed12') {
+        for (let i = 0; i < 12; i++) {
+          state.transactions.push({
+            id: uid(), type: modalTxType, desc, amount,
+            date: addMonthsSafe(date, i), category,
+            paid: i === 0 ? paid : false,
+            installmentLabel: `Fixo ${i + 1}/12`,
+            synced: false, updatedAt: Date.now()
+          });
+        }
+        showToast('12 lançamentos fixos criados');
+      } else if (mode === 'installment_fixed') {
+        const count = Math.max(2, Math.min(60, parseInt(document.getElementById('txInstallments').value, 10) || 2));
+        for (let i = 0; i < count; i++) {
+          state.transactions.push({
+            id: uid(), type: modalTxType, desc, amount,
+            date: addMonthsSafe(date, i), category,
+            paid: i === 0 ? paid : false,
+            installmentLabel: `${i + 1}/${count}`,
+            synced: false, updatedAt: Date.now()
+          });
+        }
+        showToast(`${count} parcelas fixas criadas`);
+      } else if (mode === 'installment_var') {
+        const inputs = [...document.querySelectorAll('.var-inst-input')];
+        inputs.forEach((inp, i) => {
+          const val = parseFloat(inp.value) || amount;
+          state.transactions.push({
+            id: uid(), type: modalTxType, desc, amount: val,
+            date: addMonthsSafe(date, i), category,
+            paid: i === 0 ? paid : false,
+            installmentLabel: `${i + 1}/${inputs.length}`,
+            synced: false, updatedAt: Date.now()
+          });
+        });
+        showToast(`${inputs.length} parcelas variáveis criadas`);
+      } else {
+        state.transactions.push({
+          id: uid(), type: modalTxType, desc, amount, date, category, paid,
+          synced: false, updatedAt: Date.now()
+        });
+        showToast('Lançamento salvo');
+      }
+
+      closeTxModal();
+      persistLocal(true);
+      renderAll();
+    }
+
+    function togglePaid(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      tx.paid = !tx.paid;
+      tx.synced = false;
+      tx.updatedAt = Date.now();
+      persistLocal(true);
+      renderAll();
+    }
+
+    function deleteTx(id) {
+      const idx = state.transactions.findIndex(t => t.id === id);
+      if (idx < 0) return;
+      const removed = state.transactions[idx];
+      state.transactions.splice(idx, 1);
+      persistLocal(true);
+      renderAll();
+      showToast(`Excluído: ${removed.desc}`, () => {
+        state.transactions.splice(idx, 0, removed);
+        persistLocal(true);
+        renderAll();
+      });
+    }
+
+    // =========================================================================
+    // METAS & SIMULADOR MEUS DESEJOS
+    // =========================================================================
+    function openGoalModal() {
+      const m = document.getElementById('goalModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeGoalModal() {
+      const m = document.getElementById('goalModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveGoal(e) {
+      e.preventDefault();
+      state.goals.push({
+        id: uid(),
+        emoji: document.getElementById('goalEmoji').value || '🎯',
+        name: document.getElementById('goalName').value.trim(),
+        target: parseFloat(document.getElementById('goalTarget').value) || 1000,
+        current: parseFloat(document.getElementById('goalCurrent').value) || 0
+      });
+      closeGoalModal();
+      persistLocal(true);
+      renderAll();
+      showToast('Meta criada com sucesso');
+    }
+    function contributeGoal(id, value) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.current = (Number(g.current) || 0) + value;
+      persistLocal(true);
+      renderAll();
+      showToast(`Aporte de ${fmtBRL(value)} em "${g.name}"`);
+    }
+    function deleteGoal(id) {
+      const idx = state.goals.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const removed = state.goals[idx];
+      state.goals.splice(idx, 1);
+      persistLocal(true);
+      renderAll();
+      showToast(`Meta excluída: ${removed.name}`, () => {
+        state.goals.splice(idx, 0, removed);
+        persistLocal(true);
+        renderAll();
+      });
+    }
+
+    function calcWishSimulator() {
+      const name = document.getElementById('wishName').value.trim() || 'sua compra';
+      const val = parseFloat(document.getElementById('wishValue').value) || 0;
+      const months = Math.max(1, parseInt(document.getElementById('wishMonths').value, 10) || 1);
+      const box = document.getElementById('wishResultBox');
+      if (val <= 0) {
+        box.innerHTML = 'Preencha o valor e o número de parcelas para simular o impacto mensal.';
+        return;
+      }
+      const inst = val / months;
+      const monthTx = getMonthTransactions();
+      const inc = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const free = inc - exp;
+      const fits = free >= inst;
+      box.innerHTML = `
+        <p class="font-bold text-base mb-1">${name}: ${months}x de <span class="text-poupi-600 dark:text-violet-400">${fmtBRL(inst)}</span></p>
+        <p class="text-xs ${fits ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold">
+          ${fits
+            ? `✅ Cabe no seu orçamento atual! Saldo livre estimado após a parcela: ${fmtBRL(free - inst)}.`
+            : `⚠️ Atenção: a parcela excede seu saldo livre atual (${fmtBRL(free)}). Considere aumentar o prazo ou juntar antes.`}
+        </p>
+      `;
+    }
+
+    // =========================================================================
+    // CATEGORIAS & BACKUP JSON
+    // =========================================================================
+    function addCategory(e) {
+      e.preventDefault();
+      const inp = document.getElementById('newCatInput');
+      const val = inp.value.trim();
+      if (!val || state.categories.includes(val)) return;
+      state.categories.push(val);
+      inp.value = '';
+      persistLocal(true);
+      renderCategoriesConfig();
+      showToast(`Categoria "${val}" adicionada`);
+    }
+    function removeCategory(idx) {
+      if (state.categories.length <= 1) return;
+      state.categories.splice(idx, 1);
+      persistLocal(true);
+      renderCategoriesConfig();
+    }
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `poupi-familia-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON exportado');
+    }
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.transactions)) {
+            state = { ...state, ...parsed };
+            persistLocal(true);
+            renderAll();
+            showToast('Backup importado com sucesso');
+          } else {
+            showToast('Arquivo JSON inválido');
+          }
+        } catch {
+          showToast('Erro ao ler o arquivo JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO GOOGLE SHEETS / APPS SCRIPT (doGet / doPost)
+    // =========================================================================
+    function setSyncStatus(status, label) {
+      const colors = {
+        ok: 'bg-emerald-500',
+        saving: 'bg-amber-400 pulse-dot',
+        error: 'bg-rose-500',
+        local: 'bg-slate-400'
+      };
+      document.querySelectorAll('.sync-dot').forEach(dot => {
+        dot.className = `sync-dot w-2 h-2 rounded-full ${colors[status] || colors.local}`;
+      });
+      document.querySelectorAll('.sync-text').forEach(el => { el.textContent = label; });
+      const pill = document.getElementById('syncStatusPill');
+      if (pill) pill.textContent = label;
+    }
+
+    function updateLastSyncText() {
+      const el = document.getElementById('lastSyncText');
+      if (el) el.textContent = state.lastSync ? `Última sincronização: ${new Date(state.lastSync).toLocaleString('pt-BR')}` : 'Última sincronização: nunca';
+    }
+
+    function saveGasUrl() {
+      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      persistLocal(false);
+      showToast(state.gasUrl ? 'URL salva! Use Baixar/Enviar para sincronizar.' : 'URL removida (modo local).');
+      setSyncStatus(state.gasUrl ? 'ok' : 'local', state.gasUrl ? 'Pronto' : 'Local');
+    }
+
+    function scheduleSyncPush() {
+      clearTimeout(syncDebounceTimer);
+      setSyncStatus('saving', 'Salvando...');
+      syncDebounceTimer = setTimeout(() => syncPush(false), 1800);
+    }
+
+    async function syncPush(manual = false) {
+      if (!state.gasUrl) {
+        if (manual) showToast('Configure a URL do Web App (/exec) primeiro.');
+        setSyncStatus('local', 'Local');
+        return;
+      }
+      setSyncStatus('saving', 'Enviando...');
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_all',
+            transactions: state.transactions,
+            goals: state.goals,
+            categories: state.categories
+          })
+        });
+        state.transactions.forEach(t => { t.synced = true; });
+        state.lastSync = Date.now();
+        persistLocal(false);
+        updateLastSyncText();
+        setSyncStatus('ok', 'Sincronizado');
+        if (manual) showToast('Dados enviados para o Google Sheets!');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', 'Erro/Offline');
+        if (manual) showToast('Erro ao enviar para a nuvem.');
+      }
+    }
+
+    async function syncPull() {
+      if (!state.gasUrl) {
+        showToast('Configure a URL do Web App (/exec) na aba Mais.');
+        return;
+      }
+      setSyncStatus('saving', 'Baixando...');
+      try {
+        const res = await fetch(`${state.gasUrl}?action=get_all&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.transactions)) {
+          // Mesclagem inteligente: preserva itens locais ainda não enviados
+          const cloudMap = new Map(data.transactions.map(t => [t.id, t]));
+          const unsyncedLocals = state.transactions.filter(t => t.synced === false && !cloudMap.has(t.id));
+          state.transactions = [...data.transactions, ...unsyncedLocals];
+        }
+        if (data && Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
+        if (data && Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+        state.lastSync = Date.now();
+        persistLocal(false);
+        updateLastSyncText();
+        renderAll();
+        setSyncStatus('ok', 'Sincronizado');
+        showToast('Dados atualizados da nuvem!');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', 'Offline/Erro');
+        showToast('Não foi possível baixar da nuvem. Verifique a URL.');
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab('dashboard');
+      setSyncStatus(state.gasUrl ? 'ok' : 'local', state.gasUrl ? 'Pronto' : 'Local');
+    });
+  </script>
+</body>
+</html>
